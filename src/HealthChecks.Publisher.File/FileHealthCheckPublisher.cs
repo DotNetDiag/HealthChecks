@@ -66,7 +66,8 @@ internal sealed class FileHealthCheckPublisher : IHealthCheckPublisher
 
     private void WriteHealthFile(KeyValuePair<string, HealthReportEntry>[] entries, CancellationToken cancellationToken)
     {
-        var temporaryPath = Path.Combine(Path.GetDirectoryName(_filePath)!, $".{Guid.NewGuid():N}.tmp");
+        var directory = Path.GetDirectoryName(_filePath)!.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var temporaryPath = $"{directory}{Path.DirectorySeparatorChar}.{Guid.NewGuid():N}.tmp";
         var temporaryFileCreated = false;
         try
         {

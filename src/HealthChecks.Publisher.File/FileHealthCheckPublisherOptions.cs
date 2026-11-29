@@ -4,7 +4,7 @@ namespace HealthChecks.Publisher.File;
 public sealed class FileHealthCheckPublisherOptions
 {
     /// <summary>Gets or sets the output path. Defaults to <c>healthcheck</c> in the system temporary directory.</summary>
-    public string FilePath { get; set; } = Path.Combine(Path.GetTempPath(), "healthcheck");
+    public string FilePath { get; set; } = Path.GetTempPath() + "healthcheck";
 
     /// <summary>
     /// Gets the names of the checks represented by this file. A report must contain every named check

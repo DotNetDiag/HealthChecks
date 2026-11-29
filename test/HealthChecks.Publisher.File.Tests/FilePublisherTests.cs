@@ -7,7 +7,7 @@ namespace HealthChecks.Publisher.File.Tests;
 public class FilePublisherTests : IDisposable
 {
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("healthchecks-publisher-file-");
-    private string FilePath => Path.Combine(_directory.FullName, "healthcheck");
+    private string FilePath => Path.Join(_directory.FullName, "healthcheck");
 
     [Fact]
     public async Task Replaces_the_previous_report_without_leaving_stale_bytes()
@@ -129,7 +129,7 @@ public class FilePublisherTests : IDisposable
     [Fact]
     public async Task The_generic_host_publishes_state_changes_without_an_http_server()
     {
-        var livePath = Path.Combine(_directory.FullName, "live");
+        var livePath = Path.Join(_directory.FullName, "live");
         var readiness = (int)HealthStatus.Healthy;
         var builder = Host.CreateApplicationBuilder();
         builder.Services.Configure<HealthCheckPublisherOptions>(options =>
