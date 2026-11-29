@@ -1,0 +1,16 @@
+namespace HealthChecks.Publisher.File
+{
+    public sealed class FileHealthCheckPublisherOptions
+    {
+        public FileHealthCheckPublisherOptions() { }
+        public string FilePath { get; set; }
+        public System.Collections.Generic.ICollection<string> HealthCheckNames { get; }
+    }
+}
+namespace Microsoft.Extensions.DependencyInjection
+{
+    public static class FileHealthCheckBuilderExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddFilePublisher(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, System.Action<HealthChecks.Publisher.File.FileHealthCheckPublisherOptions>? setup = null) { }
+    }
+}
