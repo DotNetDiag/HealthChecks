@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1.7
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute AS base
 WORKDIR /app
 EXPOSE 8080
 
 FROM node:latest AS node
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS sdk-with-node
+FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS sdk-with-node
 
 COPY --from=node /usr/local /usr/local
 RUN ln -sf /usr/local/bin/node /usr/local/bin/nodejs
@@ -42,10 +42,10 @@ WORKDIR /src/src/HealthChecks.UI
 RUN --mount=type=cache,id=healthchecks-ui-npm,target=/root/.npm npm run build
 RUN npm run buildcss:prod
 WORKDIR /src/build/docker-images/HealthChecks.UI.Image
-RUN --mount=type=cache,id=healthchecks-nuget,target=/root/.nuget/packages dotnet build -c Release --no-restore /p:SkipNpmInstall=true /p:EnableSourceControlManagerQueries=false /p:EnableSourceLink=false
+RUN --mount=type=cache,id=healthchecks-nuget,target=/root/.nuget/packages dotnet build -c Release -f net11.0 --no-restore /p:SkipNpmInstall=true /p:EnableSourceControlManagerQueries=false /p:EnableSourceLink=false
 
 FROM build AS publish
-RUN --mount=type=cache,id=healthchecks-nuget,target=/root/.nuget/packages dotnet publish -c Release -o /app/publish --no-build /p:UseAppHost=false /p:EnableSourceControlManagerQueries=false /p:EnableSourceLink=false
+RUN --mount=type=cache,id=healthchecks-nuget,target=/root/.nuget/packages dotnet publish -c Release -f net11.0 -o /app/publish --no-build /p:UseAppHost=false /p:EnableSourceControlManagerQueries=false /p:EnableSourceLink=false
 
 FROM base AS final
 ARG IMAGE_SOURCE="https://github.com/DotNetDiag/HealthChecks"

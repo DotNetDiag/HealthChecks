@@ -8,4 +8,4 @@ services
     .AddSonnetDBStorage("Data Source=./healthchecks-ui-data");
 ```
 
-This storage provider targets `net10.0` because `SonnetDB.EntityFrameworkCore` currently ships a `net10.0` provider assembly.
+This storage provider targets `net10.0` with EF Core 10 and `net11.0` with EF Core 11.

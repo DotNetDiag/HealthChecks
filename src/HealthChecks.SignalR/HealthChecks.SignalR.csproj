@@ -7,8 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" VersionOverride="8.0.*" Condition="'$(TargetFramework)' != 'net10.0'" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" VersionOverride="8.0.*" Condition="'$(TargetFramework)' != 'net10.0' And '$(TargetFramework)' != 'net11.0'" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" VersionOverride="10.0.*" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" VersionOverride="11.0.*" Condition="'$(TargetFramework)' == 'net11.0'" />
   </ItemGroup>
 
 </Project>

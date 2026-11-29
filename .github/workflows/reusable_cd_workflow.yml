@@ -33,6 +33,7 @@ jobs:
           dotnet-version: |
             8.0.x
             10.0.x
+            11.0.x
       - name: Validate tag package version input
         if: ${{ github.ref_type == 'tag' && inputs.PACKAGE_VERSION == '' }}
         shell: bash

@@ -22,7 +22,7 @@
   <PropertyGroup>
     <DefaultNetCoreApp>net8.0</DefaultNetCoreApp>
     <DefaultNetStandardLibraryTargetFramework>netstandard2.0</DefaultNetStandardLibraryTargetFramework>
-    <DefaultNetCoreTargetFrameworks>$(DefaultNetCoreApp);net10.0</DefaultNetCoreTargetFrameworks>
+    <DefaultNetCoreTargetFrameworks>$(DefaultNetCoreApp);net10.0;net11.0</DefaultNetCoreTargetFrameworks>
     <DefaultLibraryTargetFrameworks>$(DefaultNetStandardLibraryTargetFramework);$(DefaultNetCoreApp)</DefaultLibraryTargetFrameworks>
     <ExtendedLibraryTargetFrameworks>$(DefaultNetStandardLibraryTargetFramework);$(DefaultNetCoreTargetFrameworks)</ExtendedLibraryTargetFrameworks>
     <ExtendedNetStandard21LibraryTargetFrameworks>netstandard2.1;$(DefaultNetCoreTargetFrameworks)</ExtendedNetStandard21LibraryTargetFrameworks>

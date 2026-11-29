@@ -34,7 +34,7 @@ public class mysql_storage_should
         customOptionsInvoked.ShouldBeTrue();
     }
 
-#if NET10_0
+#if NET10_0_OR_GREATER
     [Fact]
     public void target_microting_mysql_provider_assembly()
     {

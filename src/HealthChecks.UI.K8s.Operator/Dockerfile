@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1.7
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0-noble AS base
+FROM mcr.microsoft.com/dotnet/runtime:11.0-resolute AS base
 WORKDIR /app
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
-ARG TARGET_FRAMEWORK=net10.0
+FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS build
+ARG TARGET_FRAMEWORK=net11.0
 WORKDIR /src
 COPY Directory.Build.props .
 COPY Directory.Build.targets .
@@ -18,7 +18,7 @@ WORKDIR "/src/src/HealthChecks.UI.K8s.Operator"
 RUN --mount=type=cache,id=healthchecks-nuget,target=/root/.nuget/packages dotnet build "HealthChecks.UI.K8s.Operator.csproj" -c Release -f $TARGET_FRAMEWORK -o /app/build --no-restore /p:EnableSourceControlManagerQueries=false /p:EnableSourceLink=false
 
 FROM build AS publish
-ARG TARGET_FRAMEWORK=net10.0
+ARG TARGET_FRAMEWORK=net11.0
 RUN --mount=type=cache,id=healthchecks-nuget,target=/root/.nuget/packages dotnet publish "HealthChecks.UI.K8s.Operator.csproj" -c Release -f $TARGET_FRAMEWORK -o /app/publish --no-restore /p:UseAppHost=false /p:EnableSourceControlManagerQueries=false /p:EnableSourceLink=false
 
 FROM base AS final
