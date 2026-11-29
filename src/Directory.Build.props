@@ -15,7 +15,7 @@
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageTags>HealthCheck;HealthChecks;Health</PackageTags>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
-    <PackageReadmeFile Condition="Exists('README.md')">README.md</PackageReadmeFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <NuGetAuditLevel>critical</NuGetAuditLevel> <!-- TODO: remove-->
   </PropertyGroup>
 
