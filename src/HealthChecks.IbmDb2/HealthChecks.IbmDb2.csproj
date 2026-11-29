@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- IBM Db2's .NET provider does not target netstandard. -->
-    <TargetFrameworks>$(DefaultNetCoreTargetFrameworks)</TargetFrameworks>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <PackageTags>$(PackageTags);IbmDb2;Db2;IBM;Database</PackageTags>
     <Description>HealthChecks.IbmDb2 is the health check package for IBM Db2.</Description>
   </PropertyGroup>

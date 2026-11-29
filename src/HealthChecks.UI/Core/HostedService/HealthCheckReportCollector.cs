@@ -1,5 +1,7 @@
 using System.Net.Http.Headers;
+#if !NET11_0_OR_GREATER
 using System.Net.Http.Json;
+#endif
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;

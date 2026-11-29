@@ -5,7 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Npgsql.DependencyInjection" />
+    <PackageReference Include="Npgsql.DependencyInjection" Condition="'$(TargetFramework)' != 'net11.0'" />
     <PackageReference Include="Testcontainers" />
   </ItemGroup>
 

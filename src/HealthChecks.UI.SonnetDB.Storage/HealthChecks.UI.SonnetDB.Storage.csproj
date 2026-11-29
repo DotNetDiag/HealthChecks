@@ -1,13 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <PackageTags>$(PackageTags);SonnetDB</PackageTags>
     <Description>HealthChecks.UI.SonnetDB.Storage package contains the required classes to use SonnetDB provider in the UI</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="SonnetDB.EntityFrameworkCore" VersionOverride="2.5.0" />
+    <PackageReference Include="SonnetDB.EntityFrameworkCore" VersionOverride="2.5.0" Condition="'$(TargetFramework)' != 'net11.0'" />
+    <PackageReference Include="SonnetDB.EntityFrameworkCore" VersionOverride="5.2.0" Condition="'$(TargetFramework)' == 'net11.0'" />
   </ItemGroup>
 
   <ItemGroup>

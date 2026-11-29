@@ -1,6 +1,8 @@
 using HealthChecks.UI.Data;
 using Microsoft.EntityFrameworkCore;
+#if !NET11_0_OR_GREATER
 using SonnetDB.EntityFrameworkCore.Extensions;
+#endif
 
 namespace Microsoft.Extensions.DependencyInjection;
 

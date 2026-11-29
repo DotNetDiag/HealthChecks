@@ -18,6 +18,7 @@ $eraBoundPackagePatterns = @(
     'Microsoft.Data.Sqlite',
     'Microsoft.EntityFrameworkCore*',
     'Microsoft.Extensions.*',
+    'Microting.EntityFrameworkCore.*',
     'Npgsql.EntityFrameworkCore.*',
     'Pomelo.EntityFrameworkCore.*',
     'System.*'

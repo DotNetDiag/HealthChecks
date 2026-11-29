@@ -13,7 +13,13 @@
 
 DotNetDiag HealthChecks is the actively maintained fork of AspNetCore.Diagnostics.HealthChecks. This repository offers a wide collection of **ASP.NET Core** health check packages for widely used services and platforms.
 
-**ASP.NET Core** versions supported: 10.0,,8.0 and netstandard2.0 !
+The packages target .NET 8, .NET 10 and .NET 11 where the upstream dependencies support them. Individual packages may also target .NET Standard.
+
+HealthChecks UI storage uses EF Core 8 on .NET 8, EF Core 10 on .NET 10 and EF Core 11 on .NET 11. SonnetDB storage is available on .NET 10 and .NET 11.
+
+The .NET 11 driver follow-ups are [IBM MQ](https://github.com/DotNetDiag/HealthChecks/issues/55), [IBM Db2](https://github.com/DotNetDiag/HealthChecks/issues/56) and [Oracle](https://github.com/DotNetDiag/HealthChecks/issues/57).
+
+Build the solution with the .NET 11 SDK. Running the full test suite also requires the .NET 8 and .NET 10 runtimes.
 
 # Sections
 

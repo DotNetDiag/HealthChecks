@@ -8,16 +8,18 @@ public class uris_healthcheck_should
     private sealed class DelayStubMessageHandler : HttpClientHandler
     {
         private readonly TimeSpan _delay;
+        private readonly HttpStatusCode _statusCode;
 
-        public DelayStubMessageHandler(TimeSpan delay)
+        public DelayStubMessageHandler(TimeSpan delay, HttpStatusCode statusCode = HttpStatusCode.OK)
         {
             _delay = delay;
+            _statusCode = statusCode;
         }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             await Task.Delay(_delay, cancellationToken).ConfigureAwait(false);
-            return new HttpResponseMessage(HttpStatusCode.OK);
+            return new HttpResponseMessage(_statusCode);
         }
     }
 
@@ -122,13 +124,15 @@ public class uris_healthcheck_should
     [Theory]
     public async Task be_unhealthy_if_status_code_is_error(int statusCode)
     {
-        var uri = new Uri($"https://httpbin.org/status/{statusCode}");
+        var uri = new Uri("http://localhost/");
 
         using var host = TestHostHelper.Build(webHostBuilder => webHostBuilder
             .ConfigureServices(services =>
             {
                 services.AddHealthChecks()
-                .AddUrlGroup(uri, tags: ["uris"]);
+                .AddUrlGroup(uri,
+                    tags: ["uris"],
+                    configurePrimaryHttpMessageHandler: _ => new DelayStubMessageHandler(TimeSpan.Zero, (HttpStatusCode)statusCode));
             })
             .Configure(app =>
             {
