@@ -12,7 +12,6 @@ public class RegistrationTests
 
         using var provider = services.BuildServiceProvider();
         var publisher = provider.GetServices<IHealthCheckPublisher>().ShouldHaveSingleItem();
-        publisher.ShouldBeOfType<FileHealthCheckPublisher>();
         provider.GetRequiredService<IHealthCheckPublisher>().ShouldBeSameAs(publisher);
         new FileHealthCheckPublisherOptions().FilePath.ShouldBe(Path.Combine(Path.GetTempPath(), "healthcheck"));
     }

@@ -12,7 +12,8 @@ public class FilePublisherTests : IDisposable
     [Fact]
     public async Task Replaces_the_previous_report_without_leaving_stale_bytes()
     {
-        var publisher = new FileHealthCheckPublisher(new() { FilePath = FilePath });
+        using var provider = BuildServiceProvider();
+        var publisher = provider.GetRequiredService<IHealthCheckPublisher>();
         await publisher.PublishAsync(Report(("long name from the first report", HealthStatus.Healthy)), CancellationToken.None);
         var oldTime = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         IOFile.SetLastWriteTimeUtc(FilePath, oldTime);
@@ -33,7 +34,8 @@ public class FilePublisherTests : IDisposable
     [InlineData(HealthStatus.Unhealthy)]
     public async Task Deletes_the_file_and_recreates_it_on_recovery(HealthStatus failureStatus)
     {
-        var publisher = new FileHealthCheckPublisher(new() { FilePath = FilePath });
+        using var provider = BuildServiceProvider();
+        var publisher = provider.GetRequiredService<IHealthCheckPublisher>();
         await publisher.PublishAsync(Report(("worker", HealthStatus.Healthy)), CancellationToken.None);
         IOFile.Exists(FilePath).ShouldBeTrue();
 
@@ -48,7 +50,8 @@ public class FilePublisherTests : IDisposable
     [Fact]
     public async Task An_empty_report_does_not_create_a_file()
     {
-        var publisher = new FileHealthCheckPublisher(new() { FilePath = FilePath });
+        using var provider = BuildServiceProvider();
+        var publisher = provider.GetRequiredService<IHealthCheckPublisher>();
 
         await publisher.PublishAsync(Report(), CancellationToken.None);
 
@@ -58,7 +61,8 @@ public class FilePublisherTests : IDisposable
     [Fact]
     public async Task An_unfiltered_publisher_uses_the_aggregate_report_status()
     {
-        var publisher = new FileHealthCheckPublisher(new() { FilePath = FilePath });
+        using var provider = BuildServiceProvider();
+        var publisher = provider.GetRequiredService<IHealthCheckPublisher>();
         var healthy = Report(("worker", HealthStatus.Healthy));
         await publisher.PublishAsync(healthy, CancellationToken.None);
 
@@ -70,10 +74,12 @@ public class FilePublisherTests : IDisposable
     [Fact]
     public async Task A_scoped_file_only_uses_complete_reports_for_its_selected_checks()
     {
-        var options = new FileHealthCheckPublisherOptions { FilePath = FilePath };
-        options.HealthCheckNames.Add("Worker");
-        options.HealthCheckNames.Add("Loop");
-        var publisher = new FileHealthCheckPublisher(options);
+        using var provider = BuildServiceProvider(options =>
+        {
+            options.HealthCheckNames.Add("Worker");
+            options.HealthCheckNames.Add("Loop");
+        });
+        var publisher = provider.GetRequiredService<IHealthCheckPublisher>();
 
         await publisher.PublishAsync(Report(("worker", HealthStatus.Healthy)), CancellationToken.None);
         IOFile.Exists(FilePath).ShouldBeFalse();
@@ -96,7 +102,8 @@ public class FilePublisherTests : IDisposable
     [Fact]
     public async Task A_canceled_publish_leaves_the_previous_file_untouched()
     {
-        var publisher = new FileHealthCheckPublisher(new() { FilePath = FilePath });
+        using var provider = BuildServiceProvider();
+        var publisher = provider.GetRequiredService<IHealthCheckPublisher>();
         await publisher.PublishAsync(Report(("worker", HealthStatus.Healthy)), CancellationToken.None);
 
         await Should.ThrowAsync<OperationCanceledException>(() => publisher.PublishAsync(
@@ -109,7 +116,8 @@ public class FilePublisherTests : IDisposable
     public async Task A_failed_replacement_surfaces_the_io_error_and_cleans_up_the_temporary_file()
     {
         Directory.CreateDirectory(FilePath);
-        var publisher = new FileHealthCheckPublisher(new() { FilePath = FilePath });
+        using var provider = BuildServiceProvider();
+        var publisher = provider.GetRequiredService<IHealthCheckPublisher>();
 
         await Assert.ThrowsAnyAsync<IOException>(() => publisher.PublishAsync(
             Report(("worker", HealthStatus.Healthy)), CancellationToken.None));
@@ -162,6 +170,17 @@ public class FilePublisherTests : IDisposable
     }
 
     public void Dispose() => _directory.Delete(recursive: true);
+
+    private ServiceProvider BuildServiceProvider(Action<FileHealthCheckPublisherOptions>? configure = null)
+    {
+        var services = new ServiceCollection();
+        services.AddHealthChecks().AddFilePublisher(options =>
+        {
+            options.FilePath = FilePath;
+            configure?.Invoke(options);
+        });
+        return services.BuildServiceProvider();
+    }
 
     private static HealthReport Report(params (string Name, HealthStatus Status)[] checks) => new(
         checks.ToDictionary(check => check.Name, check => new HealthReportEntry(check.Status, null, TimeSpan.Zero, null, null)),
