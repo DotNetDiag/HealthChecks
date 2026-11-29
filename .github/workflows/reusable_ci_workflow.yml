@@ -24,7 +24,7 @@ jobs:
   build:
     env:
       NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.PROJECT_PATH == './src/HealthChecks.IbmDb2/HealthChecks.IbmDb2.csproj' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
