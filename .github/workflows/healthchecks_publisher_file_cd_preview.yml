@@ -3,6 +3,9 @@ name: Legacy HealthChecks Publisher.File Preview CD
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     uses: ./.github/workflows/reusable_cd_preview_workflow.yml
