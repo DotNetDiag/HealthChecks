@@ -11,10 +11,10 @@ public class HealthChecksDbTests
         services.AddDbContext<HealthChecksDb>(b => b.UseInMemoryDatabase(nameof(HealthChecksDb_Primitive_Test)));
         using var provider = services.BuildServiceProvider();
         var db = provider.GetRequiredService<HealthChecksDb>();
-        (await db.Configurations.ToListAsync()).Count.ShouldBe(0);
-        (await db.Executions.ToListAsync()).Count.ShouldBe(0);
-        (await db.Failures.ToListAsync()).Count.ShouldBe(0);
-        (await db.HealthCheckExecutionEntries.ToListAsync()).Count.ShouldBe(0);
-        (await db.HealthCheckExecutionHistories.ToListAsync()).Count.ShouldBe(0);
+        (await db.Configurations.ToListAsync(cancellationToken: TestContext.Current.CancellationToken)).Count.ShouldBe(0);
+        (await db.Executions.ToListAsync(cancellationToken: TestContext.Current.CancellationToken)).Count.ShouldBe(0);
+        (await db.Failures.ToListAsync(cancellationToken: TestContext.Current.CancellationToken)).Count.ShouldBe(0);
+        (await db.HealthCheckExecutionEntries.ToListAsync(cancellationToken: TestContext.Current.CancellationToken)).Count.ShouldBe(0);
+        (await db.HealthCheckExecutionHistories.ToListAsync(cancellationToken: TestContext.Current.CancellationToken)).Count.ShouldBe(0);
     }
 }

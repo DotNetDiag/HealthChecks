@@ -330,7 +330,7 @@ public class UI_Configuration_should
         var server = host.GetTestServer();
         var options = host.Services.GetRequiredService<IOptions<Configuration.Options>>().Value;
         var response = await server.CreateRequest(options.UIPath).GetAsync();
-        var html = await response.Content.ReadAsStringAsync();
+        var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         html.ShouldContain($"<title>{pageTitle}</title>");
     }

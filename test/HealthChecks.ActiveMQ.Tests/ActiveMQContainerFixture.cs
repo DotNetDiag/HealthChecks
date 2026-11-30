@@ -26,9 +26,9 @@ public sealed class ActiveMQContainerFixture : IAsyncLifetime
         return $"activemq:tcp://{Container.Hostname}:{Container.GetMappedPublicPort(BrokerPort)}";
     }
 
-    public async Task InitializeAsync() => Container = await CreateContainerAsync();
+    public async ValueTask InitializeAsync() => Container = await CreateContainerAsync();
 
-    public Task DisposeAsync() => Container?.DisposeAsync().AsTask() ?? Task.CompletedTask;
+    public ValueTask DisposeAsync() => Container?.DisposeAsync() ?? ValueTask.CompletedTask;
 
     private static async Task<IContainer> CreateContainerAsync()
     {

@@ -29,7 +29,7 @@ public class ValkeyConformanceTests
         var registration = new HealthCheckRegistration("valkey", healthCheck, failureStatus, tags: null);
         var context = new HealthCheckContext { Registration = registration };
 
-        HealthCheckResult result = await healthCheck.CheckHealthAsync(context);
+        HealthCheckResult result = await healthCheck.CheckHealthAsync(context, TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(failureStatus);
     }

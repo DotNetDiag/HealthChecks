@@ -19,7 +19,7 @@ public class prometheus_response_writer_should
         using var response = await sut.CreateRequest("/health").GetAsync();
 
         response.EnsureSuccessStatusCode();
-        var resultAsString = await response.Content.ReadAsStringAsync();
+        var resultAsString = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         resultAsString.ShouldContainCheckAndResult("fake", HealthStatus.Healthy);
     }
 
@@ -38,7 +38,7 @@ public class prometheus_response_writer_should
         using var response = await sut.CreateRequest("/health").GetAsync();
 
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
-        var resultAsString = await response.Content.ReadAsStringAsync();
+        var resultAsString = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         resultAsString.ShouldContainCheckAndResult("fake", HealthStatus.Unhealthy);
     }
 
@@ -57,7 +57,7 @@ public class prometheus_response_writer_should
         using var response = await sut.CreateRequest("/health").GetAsync();
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var resultAsString = await response.Content.ReadAsStringAsync();
+        var resultAsString = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         resultAsString.ShouldContainCheckAndResult("fake", HealthStatus.Unhealthy);
     }
 }

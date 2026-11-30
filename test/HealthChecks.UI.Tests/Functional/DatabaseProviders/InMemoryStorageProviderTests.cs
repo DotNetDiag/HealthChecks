@@ -45,7 +45,7 @@ public class inmemory_storage_should
         ProviderTestHelper.WaitForHost(hostReset);
 
         var context = appHost.Services.GetRequiredService<HealthChecksDb>();
-        var configurations = await context.Configurations.ToListAsync();
+        var configurations = await context.Configurations.ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
         var host1 = ProviderTestHelper.Endpoints[0];
 
         configurations[0].Name.ShouldBe(host1.Name);

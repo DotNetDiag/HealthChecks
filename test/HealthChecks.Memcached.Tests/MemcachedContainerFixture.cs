@@ -22,9 +22,9 @@ public sealed class MemcachedContainerFixture : IAsyncLifetime
     public int Port => Container?.GetMappedPublicPort(MemcachedPort) ??
         throw new InvalidOperationException("The test container was not initialized.");
 
-    public async Task InitializeAsync() => Container = await CreateContainerAsync();
+    public async ValueTask InitializeAsync() => Container = await CreateContainerAsync();
 
-    public Task DisposeAsync() => Container?.DisposeAsync().AsTask() ?? Task.CompletedTask;
+    public ValueTask DisposeAsync() => Container?.DisposeAsync() ?? ValueTask.CompletedTask;
 
     public static async Task<IContainer> CreateContainerAsync()
     {

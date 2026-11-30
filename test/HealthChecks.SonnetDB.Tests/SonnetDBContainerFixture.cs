@@ -22,9 +22,9 @@ public sealed class SonnetDBContainerFixture : IAsyncLifetime
         return new UriBuilder("http", Container.Hostname, Container.GetMappedPublicPort(HttpPort)).Uri;
     }
 
-    public async Task InitializeAsync() => Container = await CreateContainerAsync();
+    public async ValueTask InitializeAsync() => Container = await CreateContainerAsync();
 
-    public Task DisposeAsync() => Container?.DisposeAsync().AsTask() ?? Task.CompletedTask;
+    public ValueTask DisposeAsync() => Container?.DisposeAsync() ?? ValueTask.CompletedTask;
 
     private static async Task<IContainer> CreateContainerAsync()
     {

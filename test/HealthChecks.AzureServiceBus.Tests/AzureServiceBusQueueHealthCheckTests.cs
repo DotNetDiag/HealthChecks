@@ -268,7 +268,7 @@ public class azureservicebusqueuehealthcheck_should
     public async Task respect_cancellation_token_when_using_peek()
     {
         _serviceBusReceiver
-            .PeekMessageAsync(cancellationToken: default)
+            .PeekMessageAsync(cancellationToken: TestContext.Current.CancellationToken)
             .ReturnsForAnyArgs(async Task<ServiceBusReceivedMessage> (_) =>
             {
                 await Task.Delay(TimeSpan.FromSeconds(5)).ConfigureAwait(false);

@@ -58,7 +58,7 @@ public class cosmosdbhealthcheck_should
 
         await _database
             .DidNotReceiveWithAnyArgs()
-            .ReadAsync(default);
+            .ReadAsync(default, TestContext.Current.CancellationToken);
 
         await Task.WhenAll(_containers
             .Values
@@ -165,7 +165,7 @@ public class cosmosdbhealthcheck_should
 
         await _database
             .DidNotReceiveWithAnyArgs()
-            .ReadAsync(default);
+            .ReadAsync(default, TestContext.Current.CancellationToken);
 
         await Task.WhenAll(_containers
             .Values
@@ -261,7 +261,7 @@ public class cosmosdbhealthcheck_should
 
         await _containers["three"]
             .DidNotReceiveWithAnyArgs()
-            .ReadContainerAsync(default, default);
+            .ReadContainerAsync(default, TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Unhealthy);
         actual
@@ -289,7 +289,7 @@ public class cosmosdbhealthcheck_should
             .ThrowsAsync(new RequestFailedException((int)HttpStatusCode.NotFound, "Database not found"));
 
         var service = provider.GetRequiredService<HealthCheckService>();
-        var report = await service.CheckHealthAsync();
+        var report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         await _cosmosClient
             .Received(1)

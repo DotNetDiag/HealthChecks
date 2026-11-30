@@ -10,7 +10,7 @@ public class windows_service__healthcheck_should
 {
     private const string WindowsUpdateServiceName = "wuauserv";
 
-    [SkipOnPlatform(Platform.LINUX, Platform.OSX)]
+    [SkipOnPlatform(new[] { Platform.LINUX, Platform.OSX })]
     public async Task be_healthy_when_the_service_is_running()
     {
         using var host = TestHostHelper.Build(webHostBuilder => webHostBuilder
@@ -34,7 +34,7 @@ public class windows_service__healthcheck_should
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
-    [SkipOnPlatform(Platform.LINUX, Platform.OSX)]
+    [SkipOnPlatform(new[] { Platform.LINUX, Platform.OSX })]
     public async Task be_unhealthy_when_the_service_does_not_exist()
     {
         using var host = TestHostHelper.Build(webHostBuilder => webHostBuilder
@@ -56,7 +56,7 @@ public class windows_service__healthcheck_should
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
     }
 
-    [SkipOnPlatform(Platform.WINDOWS)]
+    [SkipOnPlatform(new[] { Platform.WINDOWS })]
     public void throw_exception_when_registering_it_in_a_no_windows_system()
     {
         var exception = Should.Throw<PlatformNotSupportedException>(() =>

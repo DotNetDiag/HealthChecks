@@ -136,7 +136,7 @@ public class ssl_healthcheck_should
         using var response = await server.CreateRequest("/health").GetAsync();
 
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
-        var resultAsString = await response.Content.ReadAsStringAsync();
+        var resultAsString = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         resultAsString.ShouldContain(HealthStatus.Unhealthy.ToString());
     }
 

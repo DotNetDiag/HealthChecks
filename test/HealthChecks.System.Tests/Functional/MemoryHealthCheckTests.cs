@@ -8,7 +8,7 @@ namespace HealthChecks.System.Tests.Functional;
 public class memory_healthcheck_should
 {
 
-    [SkipOnPlatform(Platform.LINUX, Platform.OSX)]
+    [SkipOnPlatform(new[] { Platform.LINUX, Platform.OSX })]
     public async Task be_healthy_when_private_memory_does_not_exceed_the_maximum_established()
     {
         var currentMemory = Process.GetCurrentProcess().PrivateMemorySize64;
@@ -33,7 +33,7 @@ public class memory_healthcheck_should
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
-    [SkipOnPlatform(Platform.LINUX, Platform.OSX)]
+    [SkipOnPlatform(new[] { Platform.LINUX, Platform.OSX })]
     public async Task be_unhealthy_when_private_memory_does_exceed_the_maximum_established()
     {
         var currentMemory = Process.GetCurrentProcess().PrivateMemorySize64;
@@ -58,7 +58,7 @@ public class memory_healthcheck_should
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
     }
 
-    [SkipOnPlatform(Platform.LINUX, Platform.OSX)]
+    [SkipOnPlatform(new[] { Platform.LINUX, Platform.OSX })]
     public async Task be_healthy_when_workingset_does_not_exceed_the_maximum_established()
     {
         var currentMemory = Process.GetCurrentProcess().WorkingSet64;
@@ -83,7 +83,7 @@ public class memory_healthcheck_should
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
-    [SkipOnPlatform(Platform.LINUX, Platform.OSX)]
+    [SkipOnPlatform(new[] { Platform.LINUX, Platform.OSX })]
     public async Task be_unhealthy_when_workingset_does_exceed_the_maximum_established()
     {
         var currentMemory = Process.GetCurrentProcess().WorkingSet64;
@@ -108,7 +108,7 @@ public class memory_healthcheck_should
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
     }
 
-    [SkipOnPlatform(Platform.LINUX, Platform.OSX)]
+    [SkipOnPlatform(new[] { Platform.LINUX, Platform.OSX })]
     public async Task be_healthy_when_virtual_memory_size_does_not_exceed_the_maximum_established()
     {
         var currentMemory = Process.GetCurrentProcess().VirtualMemorySize64;
@@ -133,7 +133,7 @@ public class memory_healthcheck_should
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
-    [SkipOnPlatform(Platform.LINUX, Platform.OSX)]
+    [SkipOnPlatform(new[] { Platform.LINUX, Platform.OSX })]
     public async Task be_unhealthy_when_virtual_memory_size_does_exceed_the_maximum_established()
     {
         var currentMemory = Process.GetCurrentProcess().VirtualMemorySize64;

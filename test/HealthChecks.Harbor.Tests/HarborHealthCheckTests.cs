@@ -27,7 +27,7 @@ public class harborhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new HarborHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -47,7 +47,7 @@ public class harborhealthcheck_should
             HealthEndpointPath = "/harbor/api/v2.0/health"
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -64,7 +64,7 @@ public class harborhealthcheck_should
             ConfigureRequest = request => request.Headers.Authorization = new AuthenticationHeaderValue("Basic", "dXNlcjpwYXNz")
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.AuthorizationHeader.ShouldBe("Basic dXNlcjpwYXNz");
@@ -77,7 +77,7 @@ public class harborhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new HarborHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Harbor health endpoint returned HTTP 503 (Service Unavailable).");
@@ -99,7 +99,7 @@ public class harborhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new HarborHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Harbor reported status 'unhealthy'. Unhealthy components: database=unhealthy.");
@@ -121,7 +121,7 @@ public class harborhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new HarborHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Harbor component status is not healthy: jobservice=unhealthy.");
@@ -141,7 +141,7 @@ public class harborhealthcheck_should
             }
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Harbor health response did not include required components: redis.");
@@ -154,7 +154,7 @@ public class harborhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new HarborHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Harbor health response did not include a status value.");
@@ -174,7 +174,7 @@ public class harborhealthcheck_should
             .BuildServiceProvider();
 
         HealthCheckService service = provider.GetRequiredService<HealthCheckService>();
-        HealthReport report = await service.CheckHealthAsync();
+        HealthReport report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         HealthReportEntry actual = report.Entries[HealthCheckName];
         actual.Status.ShouldBe(HealthStatus.Unhealthy);

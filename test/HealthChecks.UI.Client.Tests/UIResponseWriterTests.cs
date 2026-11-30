@@ -25,7 +25,7 @@ public class UIResponseWriterTests
 
         // reset pointer to the beginning
         httpContext.Response.Body.Seek(0, SeekOrigin.Begin);
-        var healthReport = await JsonSerializer.DeserializeAsync<UIHealthReport>(httpContext.Response.Body, CreateJsonOptions());
+        var healthReport = await JsonSerializer.DeserializeAsync<UIHealthReport>(httpContext.Response.Body, CreateJsonOptions(), TestContext.Current.CancellationToken);
 
         httpContext.Response.ContentType.ShouldBe("application/json");
         healthReport.ShouldNotBeNull().Entries.ShouldHaveSingleItem();
@@ -51,7 +51,7 @@ public class UIResponseWriterTests
         httpContext.Response.Body.Seek(0, SeekOrigin.Begin);
 
         var responseStreamReader = new StreamReader(httpContext.Response.Body);
-        var responseAsText = await responseStreamReader.ReadToEndAsync();
+        var responseAsText = await responseStreamReader.ReadToEndAsync(TestContext.Current.CancellationToken);
 
         responseAsText.ShouldContain(healthReportKey);
     }

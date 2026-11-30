@@ -111,7 +111,7 @@ public class duckdb_registration_should
         HealthCheckRegistration registration = options.Value.Registrations.First();
         IHealthCheck check = registration.Factory(serviceProvider);
 
-        await check.CheckHealthAsync(new HealthCheckContext { Registration = registration });
+        await check.CheckHealthAsync(new HealthCheckContext { Registration = registration }, TestContext.Current.CancellationToken);
 
         invoked.ShouldBeTrue();
     }

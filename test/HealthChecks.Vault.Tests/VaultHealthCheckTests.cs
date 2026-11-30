@@ -48,7 +48,7 @@ public class vaulthealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new VaultHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -79,7 +79,7 @@ public class vaulthealthcheck_should
             HealthEndpointPath = "/vault/v1/sys/health"
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -96,7 +96,7 @@ public class vaulthealthcheck_should
             HealthEndpointPath = "https://probe.example.com/v1/sys/health"
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -113,7 +113,7 @@ public class vaulthealthcheck_should
             ConfigureRequest = request => request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", "vault-token")
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.AuthorizationHeader.ShouldBe("Bearer vault-token");
@@ -130,7 +130,7 @@ public class vaulthealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new VaultHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe($"Vault reported status '{expectedVaultStatus}' with HTTP {(int)statusCode}.");
@@ -145,7 +145,7 @@ public class vaulthealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new VaultHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Vault reported status 'Standby' with HTTP 200.");
@@ -161,7 +161,7 @@ public class vaulthealthcheck_should
         options.HealthyStatuses.Add(VaultHealthStatus.Standby);
         var healthCheck = new VaultHealthCheck(client, options);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         actual.Data["vaultStatus"].ShouldBe("Standby");
@@ -174,7 +174,7 @@ public class vaulthealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new VaultHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Vault health endpoint returned invalid JSON.");
@@ -187,7 +187,7 @@ public class vaulthealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new VaultHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Vault health endpoint returned HTTP 418 without a recognizable Vault health status.");
@@ -209,7 +209,7 @@ public class vaulthealthcheck_should
             .BuildServiceProvider();
 
         HealthCheckService service = provider.GetRequiredService<HealthCheckService>();
-        HealthReport report = await service.CheckHealthAsync();
+        HealthReport report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         HealthReportEntry actual = report.Entries[HealthCheckName];
         actual.Status.ShouldBe(HealthStatus.Unhealthy);

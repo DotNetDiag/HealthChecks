@@ -13,7 +13,7 @@ public class sonnetdb_healthcheck_should(SonnetDBContainerFixture sonnetDBContai
             .BuildServiceProvider();
 
         HealthCheckService service = provider.GetRequiredService<HealthCheckService>();
-        HealthReport report = await service.CheckHealthAsync();
+        HealthReport report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         HealthReportEntry actual = report.Entries["sonnetdb"];
         actual.Status.ShouldBe(HealthStatus.Healthy);

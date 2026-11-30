@@ -43,7 +43,7 @@ public class minio_healthcheck_should(MinioContainerFixture minioContainerFixtur
     public async Task be_healthy_when_bucket_exists_using_registered_client()
     {
         using IMinioClient setupClient = minioContainerFixture.CreateClient();
-        await setupClient.MakeBucketAsync(new MakeBucketArgs().WithBucket(BucketName));
+        await setupClient.MakeBucketAsync(new MakeBucketArgs().WithBucket(BucketName), TestContext.Current.CancellationToken);
 
         using var host = TestHostHelper.Build(webHostBuilder => webHostBuilder
             .ConfigureServices(services =>

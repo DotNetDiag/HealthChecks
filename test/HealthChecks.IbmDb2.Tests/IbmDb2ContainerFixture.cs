@@ -15,7 +15,7 @@ public sealed class IbmDb2ContainerFixture : IAsyncLifetime
     public string GetConnectionString() => Container?.GetConnectionString() ??
         throw new InvalidOperationException("The test container was not initialized.");
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         if (!OperatingSystem.IsLinux())
             return;
@@ -23,7 +23,7 @@ public sealed class IbmDb2ContainerFixture : IAsyncLifetime
         Container = await CreateContainerAsync();
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         if (Container is not null)
             await Container.DisposeAsync();

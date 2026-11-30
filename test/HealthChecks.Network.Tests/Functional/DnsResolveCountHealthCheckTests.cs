@@ -12,8 +12,8 @@ public class dns_resolve_host_count_should
     [Fact]
     public async Task be_healthy_when_the_configured_number_of_resolved_addresses_is_within_the_threshold()
     {
-        int addresses = (await Dns.GetHostAddressesAsync(hostName)).Length;
-        int addresses2 = (await Dns.GetHostAddressesAsync(hostName2)).Length;
+        int addresses = (await Dns.GetHostAddressesAsync(hostName, TestContext.Current.CancellationToken)).Length;
+        int addresses2 = (await Dns.GetHostAddressesAsync(hostName2, TestContext.Current.CancellationToken)).Length;
 
         using var host = TestHostHelper.Build(webHostBuilder => webHostBuilder
             .ConfigureServices(services =>
@@ -49,8 +49,8 @@ public class dns_resolve_host_count_should
     [Fact]
     public async Task be_unhealthy_when_the_configured_number_of_resolved_is_out_of_range()
     {
-        int addresses = (await Dns.GetHostAddressesAsync(hostName)).Length;
-        int addresses2 = (await Dns.GetHostAddressesAsync(hostName2)).Length;
+        int addresses = (await Dns.GetHostAddressesAsync(hostName, TestContext.Current.CancellationToken)).Length;
+        int addresses2 = (await Dns.GetHostAddressesAsync(hostName2, TestContext.Current.CancellationToken)).Length;
 
         using var host = TestHostHelper.Build(webHostBuilder => webHostBuilder
             .ConfigureServices(services =>

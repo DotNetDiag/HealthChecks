@@ -50,10 +50,10 @@ public class CockroachDbConformanceTests
 
         await using var app = builder.Build();
         app.UseHealthChecks("/health", new HealthCheckOptions { Predicate = _ => true });
-        await app.StartAsync();
+        await app.StartAsync(TestContext.Current.CancellationToken);
         var host = (IHost)app;
 
-        using var response = await host.GetTestClient().GetAsync("/health");
+        using var response = await host.GetTestClient().GetAsync("/health", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(failureStatus == HealthStatus.Unhealthy ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK);
     }
@@ -115,7 +115,7 @@ public class CockroachDbConformanceTests
         var registration = new HealthCheckRegistration("cockroachdb", healthCheck, HealthStatus.Unhealthy, tags: null);
         var context = new HealthCheckContext { Registration = registration };
 
-        HealthCheckResult result = await healthCheck.CheckHealthAsync(context);
+        HealthCheckResult result = await healthCheck.CheckHealthAsync(context, TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(HealthStatus.Unhealthy);
         result.Description.ShouldNotBeNull();

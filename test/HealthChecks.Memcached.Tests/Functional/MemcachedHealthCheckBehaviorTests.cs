@@ -19,7 +19,7 @@ public class memcached_healthcheck_behavior_should
             Registration = new HealthCheckRegistration("memcached", healthCheck, HealthStatus.Degraded, tags: null)
         };
 
-        HealthCheckResult result = await healthCheck.CheckHealthAsync(context);
+        HealthCheckResult result = await healthCheck.CheckHealthAsync(context, TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(HealthStatus.Degraded);
         result.Description.ShouldBe("Memcached cache item could not be stored.");
@@ -45,7 +45,7 @@ public class memcached_healthcheck_behavior_should
             Registration = new HealthCheckRegistration("memcached", healthCheck, HealthStatus.Unhealthy, tags: null)
         };
 
-        HealthCheckResult result = await healthCheck.CheckHealthAsync(context);
+        HealthCheckResult result = await healthCheck.CheckHealthAsync(context, TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(HealthStatus.Unhealthy);
         result.Description.ShouldBe("Memcached cache item could not be read back.");

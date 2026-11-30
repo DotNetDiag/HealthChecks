@@ -49,7 +49,7 @@ public class azureblobstoragehealthcheck_should
 
         await _blobContainerClient
             .DidNotReceiveWithAnyArgs()
-            .GetPropertiesAsync(default, default);
+            .GetPropertiesAsync(default, TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
     }
@@ -110,7 +110,7 @@ public class azureblobstoragehealthcheck_should
 
         await _blobContainerClient
             .DidNotReceiveWithAnyArgs()
-            .GetPropertiesAsync(default, default);
+            .GetPropertiesAsync(default, TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Unhealthy);
         actual
@@ -180,7 +180,7 @@ public class azureblobstoragehealthcheck_should
             .Throws(new RequestFailedException((int)HttpStatusCode.Unauthorized, "Unable to authorize access."));
 
         var service = provider.GetRequiredService<HealthCheckService>();
-        var report = await service.CheckHealthAsync();
+        var report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         _blobServiceClient
             .Received(1)
@@ -208,7 +208,7 @@ public class azureblobstoragehealthcheck_should
             .ThrowsAsync(new RequestFailedException((int)HttpStatusCode.NotFound, "Container not found"));
 
         var service = provider.GetRequiredService<HealthCheckService>();
-        var report = await service.CheckHealthAsync();
+        var report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         await _blobContainerClient
             .Received(1)

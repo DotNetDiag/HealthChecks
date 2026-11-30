@@ -73,7 +73,7 @@ public class rabbitmq_healthcheck_should(RabbitMQContainerFixture rabbitMQContai
             Ssl = new SslOption(serverName: "localhost", enabled: false)
         };
 
-        var connection = await factory.CreateConnectionAsync();
+        var connection = await factory.CreateConnectionAsync(TestContext.Current.CancellationToken);
 
         using var host = TestHostHelper.Build(webHostBuilder => webHostBuilder
             .ConfigureServices(services =>
@@ -113,7 +113,7 @@ public class rabbitmq_healthcheck_should(RabbitMQContainerFixture rabbitMQContai
             Ssl = new SslOption(serverName: "localhost", enabled: false)
         };
 
-        var connection = await factory.CreateConnectionAsync();
+        var connection = await factory.CreateConnectionAsync(TestContext.Current.CancellationToken);
 
         using var host = TestHostHelper.Build(webHostBuilder => webHostBuilder
             .ConfigureServices(services =>

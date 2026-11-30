@@ -49,7 +49,7 @@ public class azurefilesharehealthcheck_should
 
         await _shareClient
             .DidNotReceiveWithAnyArgs()
-            .GetPropertiesAsync(default);
+            .GetPropertiesAsync(TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
     }
@@ -129,7 +129,7 @@ public class azurefilesharehealthcheck_should
 
         await _shareClient
             .DidNotReceiveWithAnyArgs()
-            .GetPropertiesAsync(default);
+            .GetPropertiesAsync(TestContext.Current.CancellationToken);
 
         actual
             .Exception!.ShouldBeOfType<RequestFailedException>()
@@ -185,7 +185,7 @@ public class azurefilesharehealthcheck_should
             .ThrowsAsync(new RequestFailedException((int)HttpStatusCode.NotFound, "File share not found"));
 
         var service = provider.GetRequiredService<HealthCheckService>();
-        var report = await service.CheckHealthAsync();
+        var report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         _shareServiceClient
             .Received(1)

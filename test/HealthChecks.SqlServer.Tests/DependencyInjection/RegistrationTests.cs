@@ -42,7 +42,7 @@ public class sql_server_registration_should
         var registration = options.Value.Registrations.First();
         var check = registration.Factory(serviceProvider);
 
-        await Record.ExceptionAsync(() => check.CheckHealthAsync(new HealthCheckContext()));
+        await Record.ExceptionAsync(() => check.CheckHealthAsync(new HealthCheckContext(), TestContext.Current.CancellationToken));
         invoked.ShouldBeTrue();
     }
 

@@ -56,7 +56,7 @@ public class tableservicehealthcheck_should
 
         _tableClient
             .DidNotReceiveWithAnyArgs()
-            .QueryAsync<TableEntity>(default(string), default, default, default);
+            .QueryAsync<TableEntity>(default(string), default, default, TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
     }
@@ -194,7 +194,7 @@ public class tableservicehealthcheck_should
             .ThrowsAsync(new RequestFailedException((int)HttpStatusCode.NotFound, "Table not found"));
 
         var service = provider.GetRequiredService<HealthCheckService>();
-        var report = await service.CheckHealthAsync();
+        var report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         _tableServiceClient
             .Received(1)
@@ -234,7 +234,7 @@ public class tableservicehealthcheck_should
             .Throws(new RequestFailedException((int)HttpStatusCode.NotFound, "Table not found"));
 
         var service = provider.GetRequiredService<HealthCheckService>();
-        var report = await service.CheckHealthAsync();
+        var report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         _tableClient
             .Received(1)

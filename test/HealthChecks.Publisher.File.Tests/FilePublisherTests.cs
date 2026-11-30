@@ -20,7 +20,7 @@ public class FilePublisherTests : IDisposable
 
         await publisher.PublishAsync(Report(("new", HealthStatus.Healthy)), CancellationToken.None);
 
-        using var document = JsonDocument.Parse(await IOFile.ReadAllTextAsync(FilePath));
+        using var document = JsonDocument.Parse(await IOFile.ReadAllTextAsync(FilePath, TestContext.Current.CancellationToken));
         document.RootElement.GetProperty("status").GetString().ShouldBe("Healthy");
         var check = document.RootElement.GetProperty("checks").EnumerateObject().ShouldHaveSingleItem();
         check.Name.ShouldBe("new");
@@ -94,7 +94,7 @@ public class FilePublisherTests : IDisposable
         await publisher.PublishAsync(Report(("worker", HealthStatus.Unhealthy)), CancellationToken.None);
         await publisher.PublishAsync(Report(("database", HealthStatus.Healthy)), CancellationToken.None);
         IOFile.GetLastWriteTimeUtc(FilePath).ShouldBe(oldTime);
-        using var document = JsonDocument.Parse(await IOFile.ReadAllTextAsync(FilePath));
+        using var document = JsonDocument.Parse(await IOFile.ReadAllTextAsync(FilePath, TestContext.Current.CancellationToken));
         document.RootElement.GetProperty("checks").EnumerateObject().Select(check => check.Name)
             .ShouldBe(["worker", "loop"], ignoreOrder: true);
     }

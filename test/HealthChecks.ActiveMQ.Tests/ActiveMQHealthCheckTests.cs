@@ -23,7 +23,7 @@ public class activemq_healthcheck_should
                 RequestTimeout = timeout
             });
 
-        HealthCheckResult result = await healthCheck.CheckHealthAsync(CreateContext());
+        HealthCheckResult result = await healthCheck.CheckHealthAsync(CreateContext(), TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(HealthStatus.Healthy);
         connectionFactory.Received(1).CreateConnection();
@@ -49,7 +49,7 @@ public class activemq_healthcheck_should
                 Password = "password"
             });
 
-        HealthCheckResult result = await healthCheck.CheckHealthAsync(CreateContext());
+        HealthCheckResult result = await healthCheck.CheckHealthAsync(CreateContext(), TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(HealthStatus.Healthy);
         connectionFactory.Received(1).CreateConnection("user", "password");
@@ -64,7 +64,7 @@ public class activemq_healthcheck_should
         connectionFactory.CreateConnection().Returns(_ => throw exception);
         var healthCheck = new ActiveMQHealthCheck(connectionFactory);
 
-        HealthCheckResult result = await healthCheck.CheckHealthAsync(CreateContext(HealthStatus.Degraded));
+        HealthCheckResult result = await healthCheck.CheckHealthAsync(CreateContext(HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(HealthStatus.Degraded);
         result.Exception.ShouldBe(exception);

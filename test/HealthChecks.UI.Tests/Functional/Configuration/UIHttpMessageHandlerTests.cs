@@ -35,7 +35,7 @@ public class UI_configuration_should
             }));
 
         var server = host.GetTestServer();
-        hostReset.Wait(3000);
+        hostReset.Wait(3000, TestContext.Current.CancellationToken);
 
         tracer.Received().Log(keyName, valueName);
 
@@ -72,7 +72,7 @@ public class UI_configuration_should
 
         var server = host.GetTestServer();
 
-        hostReset.Wait(3000);
+        hostReset.Wait(3000, TestContext.Current.CancellationToken);
 
         tracer.Received().Log(nameof(CustomDelegatingHandler), "SendAsync");
         tracer.Received().Log(nameof(CustomDelegatingHandler2), "SendAsync");
@@ -111,7 +111,7 @@ public class UI_configuration_should
 
         var server = host.GetTestServer();
 
-        hostReset.Wait(3000);
+        hostReset.Wait(3000, TestContext.Current.CancellationToken);
 
         tracer.Received().Log(nameof(CustomDelegatingHandler), "SendAsync");
         tracer.Received().Log(nameof(CustomDelegatingHandler2), "SendAsync");

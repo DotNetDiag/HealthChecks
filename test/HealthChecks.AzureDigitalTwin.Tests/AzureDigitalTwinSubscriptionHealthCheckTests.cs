@@ -17,7 +17,7 @@ public class azure_digital_twin_subscription_healthcheck_should
     {
         using var fixture = new ManagementClientFixture();
 
-        var result = await fixture.HealthCheck.CheckHealthAsync(CreateContext(fixture.HealthCheck));
+        var result = await fixture.HealthCheck.CheckHealthAsync(CreateContext(fixture.HealthCheck), TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(HealthStatus.Healthy);
         result.Exception.ShouldBeNull();
@@ -37,7 +37,7 @@ public class azure_digital_twin_subscription_healthcheck_should
     {
         using var fixture = new ManagementClientFixture(responseStatus);
 
-        var result = await fixture.HealthCheck.CheckHealthAsync(CreateContext(fixture.HealthCheck, failureStatus));
+        var result = await fixture.HealthCheck.CheckHealthAsync(CreateContext(fixture.HealthCheck, failureStatus), TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(failureStatus);
         result.Exception.ShouldBeOfType<RequestFailedException>().Status.ShouldBe((int)responseStatus);
@@ -50,9 +50,9 @@ public class azure_digital_twin_subscription_healthcheck_should
         using var fixture = new ManagementClientFixture();
         var context = CreateContext(fixture.HealthCheck);
 
-        var firstResult = await fixture.HealthCheck.CheckHealthAsync(context);
+        var firstResult = await fixture.HealthCheck.CheckHealthAsync(context, TestContext.Current.CancellationToken);
         fixture.Handler.ResponseStatus = HttpStatusCode.NotFound;
-        var secondResult = await fixture.HealthCheck.CheckHealthAsync(context);
+        var secondResult = await fixture.HealthCheck.CheckHealthAsync(context, TestContext.Current.CancellationToken);
 
         firstResult.Status.ShouldBe(HealthStatus.Healthy);
         secondResult.Status.ShouldBe(HealthStatus.Unhealthy);
@@ -66,8 +66,8 @@ public class azure_digital_twin_subscription_healthcheck_should
         using var fixture = new ManagementClientFixture();
         var otherHealthCheck = fixture.CreateHealthCheck(OTHER_RESOURCE_ID);
 
-        var firstResult = await fixture.HealthCheck.CheckHealthAsync(CreateContext(fixture.HealthCheck));
-        var otherResult = await otherHealthCheck.CheckHealthAsync(CreateContext(otherHealthCheck));
+        var firstResult = await fixture.HealthCheck.CheckHealthAsync(CreateContext(fixture.HealthCheck), TestContext.Current.CancellationToken);
+        var otherResult = await otherHealthCheck.CheckHealthAsync(CreateContext(otherHealthCheck), TestContext.Current.CancellationToken);
 
         firstResult.Status.ShouldBe(HealthStatus.Healthy);
         otherResult.Status.ShouldBe(HealthStatus.Healthy);
@@ -82,9 +82,9 @@ public class azure_digital_twin_subscription_healthcheck_should
         fixture.Handler.WaitForCancellation = true;
 
         var pendingResult = fixture.HealthCheck.CheckHealthAsync(CreateContext(fixture.HealthCheck), tokenSource.Token);
-        await fixture.Handler.RequestStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await fixture.Handler.RequestStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         tokenSource.Cancel();
-        var result = await pendingResult.WaitAsync(TimeSpan.FromSeconds(10));
+        var result = await pendingResult.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         fixture.Handler.RequestCancellationToken.IsCancellationRequested.ShouldBeTrue();
         result.Status.ShouldBe(HealthStatus.Unhealthy);

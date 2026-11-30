@@ -25,7 +25,7 @@ public class RavenDbContainerFixture : IAsyncLifetime
         return Container.GetConnectionString();
     }
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         Container = await CreateContainerAsync();
 
@@ -38,7 +38,7 @@ public class RavenDbContainerFixture : IAsyncLifetime
         await store.Maintenance.Server.SendAsync(new CreateDatabaseOperation(new DatabaseRecord("Demo")));
     }
 
-    public Task DisposeAsync() => Container?.DisposeAsync().AsTask() ?? Task.CompletedTask;
+    public ValueTask DisposeAsync() => Container?.DisposeAsync() ?? ValueTask.CompletedTask;
 
     private async Task<RavenDbContainer?> CreateContainerAsync()
     {

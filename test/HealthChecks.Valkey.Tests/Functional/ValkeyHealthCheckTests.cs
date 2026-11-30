@@ -192,7 +192,7 @@ public class valkey_healthcheck_should(ValkeyContainerFixture valkeyContainerFix
         using var response = await server.CreateRequest("/health").GetAsync();
 
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
-        (await response.Content.ReadAsStringAsync()).ShouldContain("Healthcheck timed out");
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).ShouldContain("Healthcheck timed out");
     }
 
     [Fact]

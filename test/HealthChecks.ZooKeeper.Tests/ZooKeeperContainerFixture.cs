@@ -25,9 +25,9 @@ public sealed class ZooKeeperContainerFixture : IAsyncLifetime
         return $"{Container.Hostname}:{Container.GetMappedPublicPort(ClientPort)}";
     }
 
-    public async Task InitializeAsync() => Container = await CreateContainerAsync();
+    public async ValueTask InitializeAsync() => Container = await CreateContainerAsync();
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         if (Container is not null)
             await Container.DisposeAsync();

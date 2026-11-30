@@ -25,7 +25,7 @@ public class solr_healthcheck_should
 
         var server = host.GetTestServer();
         using var response = await server.CreateRequest("/health").GetAsync();
-        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class solr_healthcheck_should
 
         var server = host.GetTestServer();
         using var response = await server.CreateRequest("/health").GetAsync();
-        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable, await response.Content.ReadAsStringAsync());
+        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -71,6 +71,6 @@ public class solr_healthcheck_should
 
         var server = host.GetTestServer();
         using var response = await server.CreateRequest("/health").GetAsync();
-        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable, await response.Content.ReadAsStringAsync());
+        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 }

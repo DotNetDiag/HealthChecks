@@ -49,7 +49,7 @@ public class azurequeuestoragehealthcheck_should
 
         await _queueClient
             .DidNotReceiveWithAnyArgs()
-            .GetPropertiesAsync(default);
+            .GetPropertiesAsync(TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
     }
@@ -118,7 +118,7 @@ public class azurequeuestoragehealthcheck_should
 
         await _queueClient
             .DidNotReceiveWithAnyArgs()
-            .GetPropertiesAsync(default);
+            .GetPropertiesAsync(TestContext.Current.CancellationToken);
 
         actual
             .Exception!.ShouldBeOfType<RequestFailedException>()
@@ -186,7 +186,7 @@ public class azurequeuestoragehealthcheck_should
             .Throws(new RequestFailedException((int)HttpStatusCode.Unauthorized, "Unable to authorize access."));
 
         var service = provider.GetRequiredService<HealthCheckService>();
-        var report = await service.CheckHealthAsync();
+        var report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         _queueServiceClient
             .Received(1)
@@ -213,7 +213,7 @@ public class azurequeuestoragehealthcheck_should
             .ThrowsAsync(new RequestFailedException((int)HttpStatusCode.NotFound, "Queue not found"));
 
         var service = provider.GetRequiredService<HealthCheckService>();
-        var report = await service.CheckHealthAsync();
+        var report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         await _queueClient
             .Received(1)

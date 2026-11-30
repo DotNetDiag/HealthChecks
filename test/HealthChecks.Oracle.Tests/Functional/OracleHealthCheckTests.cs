@@ -28,7 +28,7 @@ public class oracle_healthcheck_should
 
         var server = host.GetTestServer();
         using var response = await server.CreateRequest("/health").GetAsync();
-        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public class oracle_healthcheck_should
 
         var server = host.GetTestServer();
         using var response = await server.CreateRequest("/health").GetAsync();
-        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         factoryCalled.ShouldBeTrue();
     }
 
@@ -142,7 +142,7 @@ public class oracle_healthcheck_should
 
         var server = host.GetTestServer();
         using var response = await server.CreateRequest("/health").GetAsync();
-        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         factoryCalled.ShouldBeTrue();
     }
 }

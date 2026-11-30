@@ -20,13 +20,13 @@ public class LocalStackContainerFixture : IAsyncLifetime
         return Container.GetConnectionString();
     }
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         Container = await CreateContainerAsync().ConfigureAwait(false);
         await Container.ExecAsync(["awslocal", "sqs", "create-queue", "--queue-name", "healthchecks"]).ConfigureAwait(false);
     }
 
-    public Task DisposeAsync() => Container?.DisposeAsync().AsTask() ?? Task.CompletedTask;
+    public ValueTask DisposeAsync() => Container?.DisposeAsync() ?? ValueTask.CompletedTask;
 
     private static async Task<LocalStackContainer> CreateContainerAsync()
     {

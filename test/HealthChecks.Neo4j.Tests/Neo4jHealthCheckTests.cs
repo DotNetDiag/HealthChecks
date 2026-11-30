@@ -12,7 +12,7 @@ public class neo4j_healthcheck_should
         driver.VerifyConnectivityAsync().Returns(Task.CompletedTask);
         var healthCheck = new Neo4jHealthCheck(driver);
 
-        var result = await healthCheck.CheckHealthAsync(CreateContext());
+        var result = await healthCheck.CheckHealthAsync(CreateContext(), TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(HealthStatus.Healthy);
         await driver.Received(1).VerifyConnectivityAsync();
@@ -29,7 +29,7 @@ public class neo4j_healthcheck_should
         session.RunAsync("RETURN 1").Returns(cursor);
         var healthCheck = new Neo4jHealthCheck(driver, "neo4j");
 
-        var result = await healthCheck.CheckHealthAsync(CreateContext());
+        var result = await healthCheck.CheckHealthAsync(CreateContext(), TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(HealthStatus.Healthy);
         driver.Received(1).AsyncSession(Arg.Any<Action<SessionConfigBuilder>>());
@@ -45,7 +45,7 @@ public class neo4j_healthcheck_should
         driver.VerifyConnectivityAsync().Returns(Task.FromException(exception));
         var healthCheck = new Neo4jHealthCheck(driver);
 
-        var result = await healthCheck.CheckHealthAsync(CreateContext());
+        var result = await healthCheck.CheckHealthAsync(CreateContext(), TestContext.Current.CancellationToken);
 
         result.Status.ShouldBe(HealthStatus.Unhealthy);
         result.Exception.ShouldBe(exception);

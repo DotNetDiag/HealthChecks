@@ -74,10 +74,10 @@ public abstract class ConformanceTests<TClient, THealthCheck, THealthCheckOption
 
         await using var app = builder.Build();
         app.UseHealthChecks("/health", new HealthCheckOptions { Predicate = _ => true });
-        await app.StartAsync();
+        await app.StartAsync(TestContext.Current.CancellationToken);
         IHost host = app;
 
-        using var response = await host.GetTestClient().GetAsync("/health");
+        using var response = await host.GetTestClient().GetAsync("/health", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(failureStatus == HealthStatus.Unhealthy ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK);
     }

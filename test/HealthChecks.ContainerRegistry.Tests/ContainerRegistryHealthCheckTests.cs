@@ -21,7 +21,7 @@ public class containerregistryhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new ContainerRegistryHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -44,7 +44,7 @@ public class containerregistryhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new ContainerRegistryHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         actual.Data["authenticationChallenge"].ShouldBe(true);
@@ -62,7 +62,7 @@ public class containerregistryhealthcheck_should
             RegistryEndpointPath = "/registry/v2/"
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -79,7 +79,7 @@ public class containerregistryhealthcheck_should
             ConfigureRequest = request => request.Headers.Authorization = new AuthenticationHeaderValue("Basic", "dXNlcjpwYXNz")
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.AuthorizationHeader.ShouldBe("Basic dXNlcjpwYXNz");
@@ -92,7 +92,7 @@ public class containerregistryhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new ContainerRegistryHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Container registry endpoint returned HTTP 503 (Service Unavailable).");
@@ -106,7 +106,7 @@ public class containerregistryhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new ContainerRegistryHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Container registry endpoint returned HTTP 401 (Unauthorized) without a WWW-Authenticate challenge.");
@@ -128,7 +128,7 @@ public class containerregistryhealthcheck_should
             AllowUnauthorizedResponse = false
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Container registry endpoint returned HTTP 401 (Unauthorized).");
@@ -144,7 +144,7 @@ public class containerregistryhealthcheck_should
             RequireAuthenticationChallenge = false
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         actual.Data["authenticationChallenge"].ShouldBe(false);
@@ -164,7 +164,7 @@ public class containerregistryhealthcheck_should
             .BuildServiceProvider();
 
         HealthCheckService service = provider.GetRequiredService<HealthCheckService>();
-        HealthReport report = await service.CheckHealthAsync();
+        HealthReport report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         HealthReportEntry actual = report.Entries[HealthCheckName];
         actual.Status.ShouldBe(HealthStatus.Unhealthy);

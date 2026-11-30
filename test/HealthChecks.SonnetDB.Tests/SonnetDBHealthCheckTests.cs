@@ -24,7 +24,7 @@ public class sonnetdbhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new SonnetDBHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -48,7 +48,7 @@ public class sonnetdbhealthcheck_should
             HealthEndpointPath = "/sonnetdb/healthz"
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -65,7 +65,7 @@ public class sonnetdbhealthcheck_should
             HealthEndpointPath = "https://probe.example.com/healthz"
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -82,7 +82,7 @@ public class sonnetdbhealthcheck_should
             ConfigureRequest = request => request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", "sonnetdb-token")
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.AuthorizationHeader.ShouldBe("Bearer sonnetdb-token");
@@ -95,7 +95,7 @@ public class sonnetdbhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new SonnetDBHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("SonnetDB health endpoint returned HTTP 503 (Service Unavailable).");
@@ -108,7 +108,7 @@ public class sonnetdbhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new SonnetDBHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("SonnetDB reported status 'degraded'.");
@@ -122,7 +122,7 @@ public class sonnetdbhealthcheck_should
         using HttpClient client = CreateClient(handler);
         var healthCheck = new SonnetDBHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("SonnetDB health response did not include a status value.");
@@ -145,7 +145,7 @@ public class sonnetdbhealthcheck_should
             RequireCopilotReady = true
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("SonnetDB Copilot is enabled but not ready.");
@@ -167,7 +167,7 @@ public class sonnetdbhealthcheck_should
             .BuildServiceProvider();
 
         HealthCheckService service = provider.GetRequiredService<HealthCheckService>();
-        HealthReport report = await service.CheckHealthAsync();
+        HealthReport report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         HealthReportEntry actual = report.Entries[HealthCheckName];
         actual.Status.ShouldBe(HealthStatus.Unhealthy);

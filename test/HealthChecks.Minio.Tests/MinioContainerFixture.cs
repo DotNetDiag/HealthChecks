@@ -22,10 +22,10 @@ public sealed class MinioContainerFixture : IAsyncLifetime
             .Build();
     }
 
-    public Task InitializeAsync()
-        => _container.StartAsync();
+    public ValueTask InitializeAsync()
+        => new(_container.StartAsync());
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _container.DisposeAsync().ConfigureAwait(false);
     }

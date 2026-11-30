@@ -196,7 +196,7 @@ public class redis_healthcheck_should(RedisContainerFixture redisContainerFixtur
         using var response = await server.CreateRequest("/health").GetAsync();
 
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
-        (await response.Content.ReadAsStringAsync()).ShouldContain("Healthcheck timed out");
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).ShouldContain("Healthcheck timed out");
     }
 
     [Fact]

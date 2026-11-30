@@ -18,13 +18,13 @@ public sealed class PulsarContainerFixture : IAsyncLifetime
     public string GetHttpServiceUrl() => Container?.GetServiceAddress() ??
         throw new InvalidOperationException("The test container was not initialized.");
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         Container = await CreateContainerAsync();
         await WaitUntilAdminHealthEndpointIsReadyAsync();
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         if (Container is not null)
             await Container.DisposeAsync();

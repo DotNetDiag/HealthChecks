@@ -27,7 +27,7 @@ public class miniohealthcheck_should
             HealthCheckType = healthCheckType
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -46,7 +46,7 @@ public class miniohealthcheck_should
             HealthEndpointUri = new Uri("http://minio.example.com/minio/health/cluster?maintenance=true")
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
         handler.RequestUri.ShouldNotBeNull();
@@ -60,7 +60,7 @@ public class miniohealthcheck_should
         using IMinioClient client = CreateMinioClient(handler);
         var healthCheck = new MinioHealthCheck(client);
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("MinIO health endpoint returned HTTP 503 (Service Unavailable).");
@@ -101,7 +101,7 @@ public class miniohealthcheck_should
             BucketName = BucketName
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("Bucket 'unit-test-bucket' does not exist.");
@@ -116,11 +116,11 @@ public class miniohealthcheck_should
             HealthCheckType = MinioHealthCheckType.BucketExists
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         await client
             .DidNotReceiveWithAnyArgs()
-            .BucketExistsAsync(default!, default);
+            .BucketExistsAsync(default!, TestContext.Current.CancellationToken);
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Description.ShouldBe("BucketName must be configured.");
     }
@@ -159,7 +159,7 @@ public class miniohealthcheck_should
             HealthCheckType = MinioHealthCheckType.ListBuckets
         });
 
-        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded));
+        HealthCheckResult actual = await healthCheck.CheckHealthAsync(CreateContext(healthCheck, HealthStatus.Degraded), TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Degraded);
         actual.Exception.ShouldBe(exception);
@@ -179,7 +179,7 @@ public class miniohealthcheck_should
             .BuildServiceProvider();
 
         var service = provider.GetRequiredService<HealthCheckService>();
-        HealthReport report = await service.CheckHealthAsync();
+        HealthReport report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         HealthReportEntry actual = report.Entries[HealthCheckName];
         actual.Status.ShouldBe(HealthStatus.Unhealthy);

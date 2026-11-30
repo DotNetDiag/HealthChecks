@@ -33,20 +33,20 @@ public class UpdateConfigurationTests
 
         var hostReset = new ManualResetEventSlim(false);
         using var host1 = getHost(endpointUri, hostReset);
-        hostReset.Wait();
+        hostReset.Wait(TestContext.Current.CancellationToken);
 
         var context = host1.Services.GetRequiredService<HealthChecksDb>();
-        var configurations = await context.Configurations.ToListAsync();
+        var configurations = await context.Configurations.ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         configurations[0].Name.ShouldBe(endpointName);
         configurations[0].Uri.ShouldBe(endpointUri);
 
         hostReset = new ManualResetEventSlim(false);
         using var host2 = getHost(updatedEndpointUri, hostReset);
-        hostReset.Wait();
+        hostReset.Wait(TestContext.Current.CancellationToken);
 
         context = host2.Services.GetRequiredService<HealthChecksDb>();
-        configurations = await context.Configurations.ToListAsync();
+        configurations = await context.Configurations.ToListAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         configurations[0].Name.ShouldBe(endpointName);
         configurations[0].Uri.ShouldBe(updatedEndpointUri);

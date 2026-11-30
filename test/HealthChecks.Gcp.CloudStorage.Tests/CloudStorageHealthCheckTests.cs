@@ -31,7 +31,7 @@ public class cloudstoragehealthcheck_should
     [Fact]
     public async Task return_unhealthy_when_neither_project_nor_bucket_is_configured()
     {
-        var actual = await _healthCheck.CheckHealthAsync(_context);
+        var actual = await _healthCheck.CheckHealthAsync(_context, TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Unhealthy);
         actual.Description.ShouldBe("ProjectId or BucketName must be configured.");
@@ -69,7 +69,7 @@ public class cloudstoragehealthcheck_should
 
         await _storageClient
             .DidNotReceiveWithAnyArgs()
-            .GetBucketAsync(default!, default, default);
+            .GetBucketAsync(default!, default, TestContext.Current.CancellationToken);
 
         actual.Status.ShouldBe(HealthStatus.Healthy);
     }
@@ -218,7 +218,7 @@ public class cloudstoragehealthcheck_should
             .ThrowsAsync(new InvalidOperationException("Unable to list buckets."));
 
         var service = provider.GetRequiredService<HealthCheckService>();
-        var report = await service.CheckHealthAsync();
+        var report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         _storageClient
             .Received(1)
@@ -257,7 +257,7 @@ public class cloudstoragehealthcheck_should
             .ThrowsAsync(new InvalidOperationException("Bucket not found."));
 
         var service = provider.GetRequiredService<HealthCheckService>();
-        var report = await service.CheckHealthAsync();
+        var report = await service.CheckHealthAsync(TestContext.Current.CancellationToken);
 
         await _storageClient
             .Received(1)

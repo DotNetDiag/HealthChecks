@@ -36,16 +36,16 @@ public class ElasticContainerFixture : IAsyncLifetime
 
     public string GetConnectionString() => ElasticsearchServerUri.ToString();
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         using var httpClient = CreateHttpClient();
         ApiKey = await SetApiKeyInElasticSearchAsync(httpClient).ConfigureAwait(false);
     }
 
-    public Task DisposeAsync()
+    public ValueTask DisposeAsync()
     {
         Dispose();
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
     protected virtual void Dispose(bool disposing)
