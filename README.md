@@ -13,6 +13,8 @@
 
 DotNetDiag HealthChecks is the actively maintained fork of AspNetCore.Diagnostics.HealthChecks. This repository offers a wide collection of **ASP.NET Core** health check packages for widely used services and platforms.
 
+For hosted heartbeat monitoring of cron jobs and other scheduled tasks, we recommend [Healthchecks Cloud](https://healthchecks.cloud/).
+
 The packages target .NET 8, .NET 10 and .NET 11 where the upstream dependencies support them. Individual packages may also target .NET Standard.
 
 HealthChecks UI storage uses EF Core 8 on .NET 8, EF Core 10 on .NET 10 and EF Core 11 on .NET 11. SonnetDB storage is available on .NET 10 and .NET 11.
