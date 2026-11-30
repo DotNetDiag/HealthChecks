@@ -3,6 +3,7 @@ name: Reusable CD Workflow
 permissions:
   contents: read
   packages: write
+  id-token: write
 
 on:
   workflow_call:
@@ -22,6 +23,11 @@ on:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      artifact_name: nuget-${{ steps.package.outputs.id }}
     env:
       NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
     runs-on: ubuntu-latest
@@ -85,6 +91,14 @@ jobs:
               exit 1
             fi
           fi
+      - name: Upload packages for NuGet.org
+        if: ${{ github.ref_type == 'tag' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-${{ steps.package.outputs.id }}
+          path: ./artifacts/DotNetDiag.HealthChecks.*.nupkg
+          if-no-files-found: error
+          overwrite: true
       - name: Publish to GitHub Packages
         shell: bash
         run: |
@@ -96,7 +110,7 @@ jobs:
               --skip-duplicate
           done
       - name: Publish to NuGet.org
-        if: ${{ env.NUGET_API_KEY != '' }}
+        if: ${{ github.ref_type != 'tag' && env.NUGET_API_KEY != '' }}
         shell: bash
         run: |
           shopt -s nullglob
@@ -107,7 +121,7 @@ jobs:
               --skip-duplicate
           done
       - name: Verify package availability on NuGet.org
-        if: ${{ env.NUGET_API_KEY != '' }}
+        if: ${{ github.ref_type != 'tag' && env.NUGET_API_KEY != '' }}
         shell: bash
         run: |
           shopt -s nullglob
@@ -139,3 +153,12 @@ jobs:
               exit 1
             fi
           done
+
+  publish_nuget:
+    needs: build
+    if: ${{ github.repository == 'DotNetDiag/HealthChecks' && github.ref_type == 'tag' }}
+    permissions:
+      id-token: write
+    uses: ./.github/workflows/nuget_trusted_publish.yml
+    with:
+      ARTIFACT_NAME: ${{ needs.build.outputs.artifact_name }}
