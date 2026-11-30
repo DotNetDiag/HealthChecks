@@ -208,6 +208,10 @@ datadog:
   - changed-files:
     - any-glob-to-any-file: [src/HealthChecks.Publisher.Datadog/**/*]
 
+publisher-healthchecks-io:
+  - changed-files:
+    - any-glob-to-any-file: [src/HealthChecks.Publisher.HealthchecksIO/**/*, test/HealthChecks.Publisher.HealthchecksIO.Tests/**/*]
+
 seq:
   - changed-files:
     - any-glob-to-any-file: [src/HealthChecks.Publisher.Seq/**/*]

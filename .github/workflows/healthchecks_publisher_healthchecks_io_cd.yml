@@ -1,0 +1,16 @@
+name: Legacy HealthChecks Publisher.HealthchecksIO CD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/reusable_cd_workflow.yml
+    secrets: inherit
+    with:
+      BUILD_CONFIG: Release
+      PROJECT_PATH: ./src/HealthChecks.Publisher.HealthchecksIO/HealthChecks.Publisher.HealthchecksIO.csproj

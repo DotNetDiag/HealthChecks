@@ -1,0 +1,17 @@
+namespace HealthChecks.Publisher.HealthchecksIO
+{
+    public sealed class HealthchecksIoPublisherOptions
+    {
+        public HealthchecksIoPublisherOptions() { }
+        public System.Collections.Generic.ICollection<string> HealthCheckNames { get; }
+        public string Name { get; set; }
+        public bool TreatDegradedAsFailure { get; set; }
+    }
+}
+namespace Microsoft.Extensions.DependencyInjection
+{
+    public static class HealthchecksIoHealthCheckBuilderExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddHealthchecksIoPublisher(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, System.Uri pingUrl, System.Action<HealthChecks.Publisher.HealthchecksIO.HealthchecksIoPublisherOptions>? setup = null) { }
+    }
+}

@@ -78,6 +78,9 @@ This roadmap tracks health check packages that core maintainers are actively con
 19. ✅ `HealthChecks.Apache.Pulsar`
     - Apache Pulsar broker publishing checks and admin health endpoint checks, DI registration, package docs, CI metadata, API approval, and Testcontainers-backed functional coverage.
 
+20. ✅ `HealthChecks.Publisher.HealthchecksIO`
+    - Periodic health report heartbeats for hosted and self-hosted Healthchecks, with per-destination check selection, Ping API acknowledgment validation, package docs, CI metadata, and API approval.
+
 ## Priority Roadmap
 
 ## Research Backlog
