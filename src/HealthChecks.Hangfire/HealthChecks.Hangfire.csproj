@@ -5,10 +5,14 @@
     <PackageTags>$(PackageTags);Hangfire</PackageTags>
     <Description>HealthChecks.Hangfire is the health check package for Hangfire.</Description>
     <SignAssembly>false</SignAssembly>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>high</NuGetAuditLevel>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Hangfire.Core" />
+    <!-- Keep a patched minimum in the published package for GHSA-5crp-9r3c-p9vr. -->
+    <PackageReference Include="Newtonsoft.Json" />
     <Compile Include="../HealthCheckResultTask.cs" />
   </ItemGroup>
 
