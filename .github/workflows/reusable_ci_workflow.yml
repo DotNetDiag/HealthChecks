@@ -98,7 +98,7 @@ jobs:
 
           if [ '${{ steps.release_scope.outputs.is_tag }}' = 'true' ]; then
             project_args+=('-c' 'Release' '-p:Version=${{ steps.package_version.outputs.package_version }}')
-            test_args+=('-c' 'Release')
+            test_args+=('-c' 'Release' '-p:Version=${{ steps.package_version.outputs.package_version }}')
           fi
 
           dotnet build --no-restore '${{ inputs.PROJECT_PATH }}' "${project_args[@]}"
