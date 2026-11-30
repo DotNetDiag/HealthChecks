@@ -10,6 +10,8 @@ Use this chapter to choose outbound telemetry packages and Prometheus integratio
 - `DotNetDiag.HealthChecks.Publisher.ApplicationInsights`
 - `DotNetDiag.HealthChecks.Publisher.CloudWatch`
 - [Datadog package reference]({{ '/reference/readmes/src/HealthChecks-Publisher-Datadog/' | relative_url }})
+- [File package reference]({{ '/reference/readmes/src/HealthChecks-Publisher-File/' | relative_url }}) for local health status files and Kubernetes exec probes
+- [Healthchecks.io package reference]({{ '/reference/readmes/src/HealthChecks-Publisher-HealthchecksIO/' | relative_url }}) for hosted or self-hosted heartbeat monitoring
 - `DotNetDiag.HealthChecks.Publisher.Prometheus` - deprecated gateway publisher
 - `DotNetDiag.HealthChecks.Publisher.Seq`
 
@@ -19,6 +21,8 @@ Install one or more publisher packages alongside the dependency checks you alrea
 Install-Package DotNetDiag.HealthChecks.Publisher.ApplicationInsights
 Install-Package DotNetDiag.HealthChecks.Publisher.CloudWatch
 Install-Package DotNetDiag.HealthChecks.Publisher.Datadog
+Install-Package DotNetDiag.HealthChecks.Publisher.File
+Install-Package DotNetDiag.HealthChecks.Publisher.HealthchecksIO
 Install-Package DotNetDiag.HealthChecks.Publisher.Prometheus
 Install-Package DotNetDiag.HealthChecks.Publisher.Seq
 ```

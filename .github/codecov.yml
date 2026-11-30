@@ -117,6 +117,8 @@ flags:
     carryforward: true
   Publisher.Datadog:
     carryforward: true
+  Publisher.File:
+    carryforward: true
   Publisher.HealthchecksIO:
     carryforward: true
   Publisher.Prometheus:

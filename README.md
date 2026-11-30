@@ -270,8 +270,8 @@ public void ConfigureServices(IServiceCollection services)
 HealthChecks include a _push model_ to send HealthCheckReport results into configured consumers.
 The project **DotNetDiag.HealthChecks.Publisher.ApplicationInsights**, **DotNetDiag.HealthChecks.Publisher.Datadog**,
 **DotNetDiag.HealthChecks.Publisher.Prometheus**, **DotNetDiag.HealthChecks.Publisher.Seq** or
-**DotNetDiag.HealthChecks.Publisher.CloudWatch** define a consumers to send report results to
-Application Insights, Datadog, Prometheus, Seq or CloudWatch.
+**DotNetDiag.HealthChecks.Publisher.CloudWatch** publish health reports to those services.
+**DotNetDiag.HealthChecks.Publisher.File** publishes health status to a local file for workers and Kubernetes `exec` probes.
 **DotNetDiag.HealthChecks.Publisher.HealthchecksIO** sends periodic health reports as heartbeats to Healthchecks.io or a self-hosted Healthchecks instance.
 
 | Package              | Downloads                                                                                                                                                                               | NuGet Latest | Issues | Notes |
@@ -279,7 +279,8 @@ Application Insights, Datadog, Prometheus, Seq or CloudWatch.
 | Application Insights | [![Nuget](https://img.shields.io/nuget/dt/DotNetDiag.HealthChecks.Publisher.ApplicationInsights)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.ApplicationInsights) | [![Nuget](https://img.shields.io/nuget/v/DotNetDiag.HealthChecks.Publisher.ApplicationInsights)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.ApplicationInsights) | [![view](https://img.shields.io/github/issues/DotNetDiag/HealthChecks/applicationinsights)](https://github.com/DotNetDiag/HealthChecks/labels/applicationinsights)
 | CloudWatch           | [![Nuget](https://img.shields.io/nuget/dt/DotNetDiag.HealthChecks.Publisher.CloudWatch)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.CloudWatch)                   | [![Nuget](https://img.shields.io/nuget/v/DotNetDiag.HealthChecks.Publisher.CloudWatch)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.CloudWatch) | [![view](https://img.shields.io/github/issues/DotNetDiag/HealthChecks/cloudwatch)](https://github.com/DotNetDiag/HealthChecks/labels/cloudwatch)
 | Datadog              | [![Nuget](https://img.shields.io/nuget/dt/DotNetDiag.HealthChecks.Publisher.Datadog)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.Datadog)                         | [![Nuget](https://img.shields.io/nuget/v/DotNetDiag.HealthChecks.Publisher.Datadog)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.Datadog) | [![view](https://img.shields.io/github/issues/DotNetDiag/HealthChecks/datadog)](https://github.com/DotNetDiag/HealthChecks/labels/datadog)
-| Healthchecks.io | [![Nuget](https://img.shields.io/nuget/dt/DotNetDiag.HealthChecks.Publisher.HealthchecksIO)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.HealthchecksIO) | [![Nuget](https://img.shields.io/nuget/v/DotNetDiag.HealthChecks.Publisher.HealthchecksIO)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.HealthchecksIO) | [![view](https://img.shields.io/github/issues/DotNetDiag/HealthChecks/publisher-healthchecks-io)](https://github.com/DotNetDiag/HealthChecks/labels/publisher-healthchecks-io) | [Registration and scheduling](./src/HealthChecks.Publisher.HealthchecksIO/README.md) |
+| File                 | [![Nuget](https://img.shields.io/nuget/dt/DotNetDiag.HealthChecks.Publisher.File)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.File) | [![Nuget](https://img.shields.io/nuget/v/DotNetDiag.HealthChecks.Publisher.File)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.File) | [![view](https://img.shields.io/github/issues/DotNetDiag/HealthChecks/publisher-file)](https://github.com/DotNetDiag/HealthChecks/labels/publisher-file) | [Worker and Kubernetes examples](./src/HealthChecks.Publisher.File/README.md) |
+| Healthchecks.io      | [![Nuget](https://img.shields.io/nuget/dt/DotNetDiag.HealthChecks.Publisher.HealthchecksIO)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.HealthchecksIO) | [![Nuget](https://img.shields.io/nuget/v/DotNetDiag.HealthChecks.Publisher.HealthchecksIO)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.HealthchecksIO) | [![view](https://img.shields.io/github/issues/DotNetDiag/HealthChecks/publisher-healthchecks-io)](https://github.com/DotNetDiag/HealthChecks/labels/publisher-healthchecks-io) | [Registration and scheduling](./src/HealthChecks.Publisher.HealthchecksIO/README.md) |
 | Prometheus Gateway   | [![Nuget](https://img.shields.io/nuget/dt/DotNetDiag.HealthChecks.Publisher.Prometheus)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.Prometheus)                   | [![Nuget](https://img.shields.io/nuget/v/DotNetDiag.HealthChecks.Publisher.Prometheus)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.Prometheus) | [![view](https://img.shields.io/github/issues/DotNetDiag/HealthChecks/prometheus)](https://github.com/DotNetDiag/HealthChecks/labels/prometheus) | **DEPRECATED** |
 | Seq                  | [![Nuget](https://img.shields.io/nuget/dt/DotNetDiag.HealthChecks.Publisher.Seq)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.Seq)                                 | [![Nuget](https://img.shields.io/nuget/v/DotNetDiag.HealthChecks.Publisher.Seq)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Publisher.Seq) | [![view](https://img.shields.io/github/issues/DotNetDiag/HealthChecks/seq)](https://github.com/DotNetDiag/HealthChecks/labels/seq)
 
@@ -289,6 +290,7 @@ Include the package in your project:
 install-package DotNetDiag.HealthChecks.Publisher.ApplicationInsights
 install-package DotNetDiag.HealthChecks.Publisher.CloudWatch
 install-package DotNetDiag.HealthChecks.Publisher.Datadog
+install-package DotNetDiag.HealthChecks.Publisher.File
 install-package DotNetDiag.HealthChecks.Publisher.HealthchecksIO
 install-package DotNetDiag.HealthChecks.Publisher.Prometheus
 install-package DotNetDiag.HealthChecks.Publisher.Seq
@@ -304,6 +306,7 @@ services
     .AddApplicationInsightsPublisher()
     .AddCloudWatchPublisher()
     .AddDatadogPublisher("myservice.healthchecks")
+    .AddFilePublisher()
     .AddPrometheusGatewayPublisher();
 ```
 

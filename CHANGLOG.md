@@ -1,5 +1,10 @@
 # Changelog
 
+## 11.0.2
+
+- Added the File publisher for local health status files in worker services and Kubernetes exec probes.
+- Added the Healthchecks.io publisher for sending health report heartbeats to hosted and self-hosted Healthchecks instances.
+
 ## 2026-07-06
 
 - Added health check packages for ActiveMQ, Apache Pulsar, Artemis, CockroachDB, DuckDB, Firebird, Grafana, IBM Db2, Memcached, Neo4j, and Valkey.

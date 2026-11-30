@@ -180,6 +180,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     with:
       BUILD_CONFIG: Release
       PROJECT_PATH: ${{ matrix.package.project_path }}

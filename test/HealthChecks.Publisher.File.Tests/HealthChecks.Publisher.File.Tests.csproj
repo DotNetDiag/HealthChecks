@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <ProjectReference Include="..\..\src\HealthChecks.Publisher.File\HealthChecks.Publisher.File.csproj" />
+  </ItemGroup>
+
+</Project>
