@@ -132,6 +132,16 @@ function Test-NuGetPackageExists {
     }
 }
 
+function Write-ReleaseScopeResult {
+    param([System.Collections.IDictionary]$Results)
+
+    foreach ($entry in $Results.GetEnumerator()) {
+        Write-OutputVariable -Name $entry.Key -Value ([string]$entry.Value) -OutputPath $GitHubOutputPath
+    }
+
+    $Results | ConvertTo-Json -Compress
+}
+
 $results = [ordered]@{
     is_tag = 'false'
     should_run = 'true'
@@ -165,6 +175,24 @@ else {
     ) | Select-Object -First 1
 
     $results.previous_tag = $previousTag
+
+    $releaseScopeFile = Join-Path $RepositoryRoot ".github/release-scopes/$TagName.txt"
+    if (Test-Path -LiteralPath $releaseScopeFile -PathType Leaf) {
+        $allowedProjects = @(Get-Content -LiteralPath $releaseScopeFile |
+            ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+
+        if ($allowedProjects.Count -eq 0) {
+            throw "Release scope '$releaseScopeFile' must name at least one project."
+        }
+
+        $project = ConvertTo-RepoPath -Path $ProjectPath
+        $results.tracked_paths = $project
+        $results.release_mode = 'explicit'
+        $results.should_run = if ($project -in $allowedProjects) { 'true' } else { 'false' }
+        $results.release_reason = "The tag's release scope file selects the primary projects to publish."
+        Write-ReleaseScopeResult -Results $results
+        return
+    }
 
     $trackedProjectFiles = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     $trackedDirectories = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -271,8 +299,4 @@ else {
     $results.release_reason = $releaseReason
 }
 
-foreach ($entry in $results.GetEnumerator()) {
-    Write-OutputVariable -Name $entry.Key -Value ([string]$entry.Value) -OutputPath $GitHubOutputPath
-}
-
-$results | ConvertTo-Json -Compress
+Write-ReleaseScopeResult -Results $results

@@ -1,5 +1,7 @@
 namespace HealthChecks.EventStore
 {
+    [System.Obsolete("This EventStore health check is obsolete. Install DotNetDiag.HealthChecks.Kurrent" +
+        "DB and use AddKurrentDB instead.")]
     public class EventStoreHealthCheck : Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck
     {
         public EventStoreHealthCheck(string eventStoreConnection, string? login, string? password) { }
@@ -10,7 +12,11 @@ namespace Microsoft.Extensions.DependencyInjection
 {
     public static class EventStoreHealthCheckBuilderExtensions
     {
+        [System.Obsolete("This EventStore health check is obsolete. Install DotNetDiag.HealthChecks.Kurrent" +
+            "DB and use AddKurrentDB instead.")]
         public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddEventStore(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, System.Func<System.IServiceProvider, string> eventStoreConnectionFactory, string? login = null, string? password = null, string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = default, System.Collections.Generic.IEnumerable<string>? tags = null, System.TimeSpan? timeout = default) { }
+        [System.Obsolete("This EventStore health check is obsolete. Install DotNetDiag.HealthChecks.Kurrent" +
+            "DB and use AddKurrentDB instead.")]
         public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddEventStore(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, string eventStoreConnection, string? login = null, string? password = null, string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = default, System.Collections.Generic.IEnumerable<string>? tags = null, System.TimeSpan? timeout = default) { }
     }
 }

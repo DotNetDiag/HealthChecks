@@ -4,6 +4,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace HealthChecks.EventStore;
 
+[Obsolete("This EventStore health check is obsolete. Install DotNetDiag.HealthChecks.KurrentDB and use AddKurrentDB instead.")]
 public class EventStoreHealthCheck : IHealthCheck
 {
     private const string CONNECTION_NAME = "AspNetCore HealthCheck Connection";

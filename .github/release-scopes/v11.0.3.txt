@@ -1,0 +1,3 @@
+src/HealthChecks.EventStore/HealthChecks.EventStore.csproj
+src/HealthChecks.EventStore.gRPC/HealthChecks.EventStore.gRPC.csproj
+src/HealthChecks.KurrentDB/HealthChecks.KurrentDB.csproj

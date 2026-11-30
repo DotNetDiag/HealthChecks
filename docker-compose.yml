@@ -41,12 +41,18 @@ services:
         ports:
             - ${POSTGRES_PORT}:5432
     eventstore:
-        image: eventstore/eventstore
+        image: eventstore/eventstore:22.10.5-jammy
         ports:
-          - ${EVENTSTORE_GRPC_PORT}:2113
           - ${EVENTSTORE_PORT}:1113
         environment:
             - EVENTSTORE_INSECURE=true
+            - EVENTSTORE_ENABLE_EXTERNAL_TCP=true
+    kurrentdb:
+        image: kurrentplatform/kurrentdb:25.1.0
+        ports:
+          - ${KURRENTDB_PORT}:2113
+        environment:
+            - KURRENTDB_INSECURE=true
     mongodb:
         image: mongo
         ports:

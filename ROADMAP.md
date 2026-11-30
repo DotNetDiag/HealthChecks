@@ -84,6 +84,9 @@ This roadmap tracks health check packages that core maintainers are actively con
 21. ✅ `HealthChecks.Publisher.HealthchecksIO`
     - Periodic health report heartbeats for hosted and self-hosted Healthchecks, with per-destination check selection, Ping API acknowledgment validation, package docs, CI metadata, and API approval.
 
+22. ✅ `HealthChecks.KurrentDB`
+    - KurrentDB gRPC health checks using the official .NET client. See the package README for migration from the previous EventStore packages. [Issue #64](https://github.com/DotNetDiag/HealthChecks/issues/64)
+
 ## Priority Roadmap
 
 ## Research Backlog

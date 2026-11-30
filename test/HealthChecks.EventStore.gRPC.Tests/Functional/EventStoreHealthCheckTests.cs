@@ -2,6 +2,7 @@ using System.Net;
 
 namespace HealthChecks.EventStore.gRPC.Tests.Functional;
 
+[Obsolete("Exercises the legacy EventStore health check API.")]
 public class eventstore_healthcheck_should
 {
     [Fact]

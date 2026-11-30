@@ -3,6 +3,7 @@ using HealthChecks.UI.Client;
 
 namespace HealthChecks.EventStore.Tests.Functional;
 
+[Obsolete("Exercises the legacy EventStore health check API.")]
 public class eventstore_healthcheck_should
 {
     [Fact]

@@ -6,6 +6,7 @@ namespace HealthChecks.EventStore.gRPC;
 /// <summary>
 /// Checks whether a gRPC connection can be made to EventStore services using the supplied connection string.
 /// </summary>
+[Obsolete("This EventStore health check is obsolete. Install DotNetDiag.HealthChecks.KurrentDB and use AddKurrentDB instead.")]
 public class EventStoreHealthCheck : IHealthCheck, IDisposable
 {
     private readonly EventStoreClient _client;

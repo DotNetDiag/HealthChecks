@@ -23,6 +23,7 @@ public static class EventStoreHealthCheckBuilderExtensions
     /// <param name="tags">A list of tags that can be used to filter sets of health checks. Optional.</param>
     /// <param name="timeout">An optional <see cref="TimeSpan"/> representing the timeout of the check.</param>
     /// <returns>The specified <paramref name="builder"/>.</returns>
+    [Obsolete("This EventStore health check is obsolete. Install DotNetDiag.HealthChecks.KurrentDB and use AddKurrentDB instead.")]
     public static IHealthChecksBuilder AddEventStore(
         this IHealthChecksBuilder builder,
         string connectionString,
@@ -53,6 +54,7 @@ public static class EventStoreHealthCheckBuilderExtensions
     /// <param name="tags">A list of tags that can be used to filter sets of health checks. Optional.</param>
     /// <param name="timeout">An optional <see cref="TimeSpan"/> representing the timeout of the check.</param>
     /// <returns>The specified <paramref name="builder"/>.</returns>
+    [Obsolete("This EventStore health check is obsolete. Install DotNetDiag.HealthChecks.KurrentDB and use AddKurrentDB instead.")]
     public static IHealthChecksBuilder AddEventStore(
         this IHealthChecksBuilder builder,
         Func<IServiceProvider, string> connectionStringFactory,

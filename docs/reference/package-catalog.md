@@ -58,8 +58,7 @@ Use this chapter to choose the right package family first, then open the [packag
 - [DuckDB]({{ '/reference/readmes/src/HealthChecks-DuckDb/' | relative_url }})
 - [etcd]({{ '/reference/readmes/src/HealthChecks-Etcd/' | relative_url }})
 - `DotNetDiag.HealthChecks.Elasticsearch`
-- `DotNetDiag.HealthChecks.EventStore`
-- `DotNetDiag.HealthChecks.EventStore.gRPC`
+- `DotNetDiag.HealthChecks.KurrentDB`
 - [Firebird]({{ '/reference/readmes/src/HealthChecks-Firebird/' | relative_url }})
 - `DotNetDiag.HealthChecks.Gcp.CloudFirestore`
 - [Google Cloud Storage]({{ '/reference/readmes/src/HealthChecks-Gcp-CloudStorage/' | relative_url }})

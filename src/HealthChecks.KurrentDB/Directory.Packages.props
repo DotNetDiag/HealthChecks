@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="../../Directory.Packages.props" />
+
+  <ItemGroup>
+    <PackageVersion Include="KurrentDB.Client" Version="1.6.1" />
+  </ItemGroup>
+</Project>

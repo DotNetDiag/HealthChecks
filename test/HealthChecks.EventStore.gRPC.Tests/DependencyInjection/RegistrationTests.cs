@@ -1,5 +1,6 @@
 namespace HealthChecks.EventStore.gRPC.Tests.DependencyInjection;
 
+[Obsolete("Exercises the legacy EventStore health check API.")]
 public class eventstore_registration_should
 {
     [Fact]
