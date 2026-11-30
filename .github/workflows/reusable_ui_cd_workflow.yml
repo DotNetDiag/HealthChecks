@@ -3,6 +3,7 @@ name: Reusable UI CD Workflow
 permissions:
   contents: read
   packages: write
+  id-token: write
 
 on:
   workflow_call:
@@ -16,6 +17,9 @@ on:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      packages: write
     env:
       BUILD_CONFIG: Release
       NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
@@ -72,8 +76,13 @@ jobs:
             './src/HealthChecks.UI.K8s.Operator/HealthChecks.UI.K8s.Operator.csproj'
           )
 
+          version_args=()
+          if [ -n "${{ inputs.PACKAGE_VERSION }}" ]; then
+            version_args+=("-p:PackageVersion=${{ inputs.PACKAGE_VERSION }}")
+          fi
+
           for project in "${projects[@]}"; do
-            dotnet build --no-restore "$project" -c "$BUILD_CONFIG"
+            dotnet build --no-restore "$project" -c "$BUILD_CONFIG" "${version_args[@]}"
           done
       - name: Pack UI packages
         shell: bash
@@ -121,6 +130,14 @@ jobs:
               exit 1
             fi
           done
+      - name: Upload packages for NuGet.org
+        if: ${{ github.ref_type == 'tag' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-ui
+          path: ./artifacts/DotNetDiag.HealthChecks.UI*.nupkg
+          if-no-files-found: error
+          overwrite: true
       - name: Publish UI packages to GitHub Packages
         shell: bash
         run: |
@@ -132,7 +149,7 @@ jobs:
               --skip-duplicate
           done
       - name: Publish UI packages to NuGet.org
-        if: ${{ env.NUGET_API_KEY != '' }}
+        if: ${{ github.ref_type != 'tag' && env.NUGET_API_KEY != '' }}
         shell: bash
         run: |
           shopt -s nullglob
@@ -142,3 +159,12 @@ jobs:
               --source "https://api.nuget.org/v3/index.json" \
               --skip-duplicate
           done
+
+  publish_nuget:
+    needs: build
+    if: ${{ github.repository == 'DotNetDiag/HealthChecks' && github.ref_type == 'tag' }}
+    permissions:
+      id-token: write
+    uses: ./.github/workflows/nuget_trusted_publish.yml
+    with:
+      ARTIFACT_NAME: nuget-ui

@@ -3,6 +3,7 @@ name: Reusable CI workflow
 permissions:
   contents: read
   packages: write
+  id-token: write
 
 on:
   workflow_call:
@@ -16,14 +17,14 @@ on:
       CODECOV_FLAGS:
         required: true
         type: string
-    secrets:
-      NUGET_API_KEY:
-        required: false
 
 jobs:
   build:
-    env:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      package_id: ${{ steps.package.outputs.id }}
     runs-on: ${{ inputs.PROJECT_PATH == './src/HealthChecks.IbmDb2/HealthChecks.IbmDb2.csproj' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
@@ -159,6 +160,14 @@ jobs:
             printf '  %s\n' "${packages[@]}" >&2
             exit 1
           fi
+      - name: Upload packages for NuGet.org
+        if: ${{ steps.release_scope.outputs.is_tag == 'true' && steps.release_scope.outputs.should_run == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-${{ steps.package.outputs.id }}
+          path: ./artifacts/${{ steps.package.outputs.id }}.*.nupkg
+          if-no-files-found: error
+          overwrite: true
       - name: Publish to GitHub Packages
         if: ${{ steps.release_scope.outputs.is_tag == 'true' && steps.release_scope.outputs.should_run == 'true' }}
         shell: bash
@@ -170,14 +179,12 @@ jobs:
               --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
               --skip-duplicate
           done
-      - name: Publish to NuGet.org
-        if: ${{ steps.release_scope.outputs.is_tag == 'true' && steps.release_scope.outputs.should_run == 'true' && env.NUGET_API_KEY != '' }}
-        shell: bash
-        run: |
-          shopt -s nullglob
-          for package in ./artifacts/${{ steps.package.outputs.id }}.*.nupkg; do
-            dotnet nuget push "$package" \
-              --api-key "$NUGET_API_KEY" \
-              --source "https://api.nuget.org/v3/index.json" \
-              --skip-duplicate
-          done
+
+  publish_nuget:
+    needs: build
+    if: ${{ github.repository == 'DotNetDiag/HealthChecks' && github.ref_type == 'tag' && needs.build.outputs.package_id != '' }}
+    permissions:
+      id-token: write
+    uses: ./.github/workflows/nuget_trusted_publish.yml
+    with:
+      ARTIFACT_NAME: nuget-${{ needs.build.outputs.package_id }}

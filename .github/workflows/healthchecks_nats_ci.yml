@@ -122,6 +122,10 @@ jobs:
       - release-scope
       - build
     if: ${{ needs.release-scope.outputs.is_tag == 'true' && needs.release-scope.outputs.should_run == 'true' }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
     uses: ./.github/workflows/reusable_cd_workflow.yml
     secrets: inherit
     with:

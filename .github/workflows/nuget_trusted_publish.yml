@@ -1,0 +1,46 @@
+name: Publish tested packages to NuGet.org
+
+on:
+  workflow_call:
+    inputs:
+      ARTIFACT_NAME:
+        required: true
+        type: string
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'DotNetDiag/HealthChecks' && github.ref_type == 'tag' }}
+    runs-on: ubuntu-latest
+    environment: nuget-release
+    permissions:
+      id-token: write
+    steps:
+      - name: Download release packages
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.ARTIFACT_NAME }}
+          path: ./artifacts
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+      - name: Sign in to NuGet.org
+        id: nuget
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: MysticBoy
+      - name: Publish to NuGet.org
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: |
+          shopt -s nullglob
+          packages=(./artifacts/DotNetDiag.HealthChecks.*.nupkg)
+          if [ ${#packages[@]} -eq 0 ]; then
+            echo "No HealthChecks packages were downloaded." >&2
+            exit 1
+          fi
+
+          dotnet nuget push "./artifacts/DotNetDiag.HealthChecks.*.nupkg" \
+            --source https://api.nuget.org/v3/index.json \
+            --api-key "$NUGET_API_KEY"
