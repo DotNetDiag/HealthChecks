@@ -1,0 +1,47 @@
+name: HealthChecks Publisher.HealthchecksIO CI
+
+permissions:
+  contents: read
+  packages: write
+
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master ]
+    paths:
+      - src/HealthChecks.Publisher.HealthchecksIO/**
+      - test/HealthChecks.Publisher.HealthchecksIO.Tests/**
+      - test/_SHARED/**
+      - .github/workflows/healthchecks_publisher_healthchecks_io_ci.yml
+      - .github/workflows/reusable_ci_workflow.yml
+      - Directory.Build.props
+      - Directory.Build.targets
+      - Directory.Packages.props
+    tags:
+      - v*
+
+  pull_request:
+    branches: [ master ]
+    paths:
+      - src/HealthChecks.Publisher.HealthchecksIO/**
+      - test/HealthChecks.Publisher.HealthchecksIO.Tests/**
+      - test/_SHARED/**
+      - .github/workflows/healthchecks_publisher_healthchecks_io_ci.yml
+      - .github/workflows/reusable_ci_workflow.yml
+      - Directory.Build.props
+      - Directory.Build.targets
+      - Directory.Packages.props
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/reusable_ci_workflow.yml
+    secrets: inherit
+    with:
+      PROJECT_PATH: ./src/HealthChecks.Publisher.HealthchecksIO/HealthChecks.Publisher.HealthchecksIO.csproj
+      TEST_PROJECT_PATH: ./test/HealthChecks.Publisher.HealthchecksIO.Tests/HealthChecks.Publisher.HealthchecksIO.Tests.csproj
+      CODECOV_FLAGS: Publisher.HealthchecksIO

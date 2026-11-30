@@ -97,8 +97,8 @@ jobs:
           test_args=()
 
           if [ '${{ steps.release_scope.outputs.is_tag }}' = 'true' ]; then
-            project_args+=('-c' 'Release' '-p:PackageVersion=${{ steps.package_version.outputs.package_version }}')
-            test_args+=('-c' 'Release')
+            project_args+=('-c' 'Release' '-p:Version=${{ steps.package_version.outputs.package_version }}')
+            test_args+=('-c' 'Release' '-p:Version=${{ steps.package_version.outputs.package_version }}')
           fi
 
           dotnet build --no-restore '${{ inputs.PROJECT_PATH }}' "${project_args[@]}"
@@ -140,7 +140,7 @@ jobs:
         run: |
           dotnet pack --no-build '${{ inputs.PROJECT_PATH }}' \
             -c Release \
-            -p:PackageVersion='${{ steps.package_version.outputs.package_version }}' \
+            -p:Version='${{ steps.package_version.outputs.package_version }}' \
             -o ./artifacts
       - name: Validate packed package version
         if: ${{ steps.release_scope.outputs.is_tag == 'true' && steps.release_scope.outputs.should_run == 'true' }}

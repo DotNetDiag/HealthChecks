@@ -119,6 +119,8 @@ flags:
     carryforward: true
   Publisher.File:
     carryforward: true
+  Publisher.HealthchecksIO:
+    carryforward: true
   Publisher.Prometheus:
     carryforward: true
   Publisher.Seq:

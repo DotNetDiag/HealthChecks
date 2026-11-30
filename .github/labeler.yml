@@ -212,6 +212,10 @@ publisher-file:
   - changed-files:
     - any-glob-to-any-file: [src/HealthChecks.Publisher.File/**/*, test/HealthChecks.Publisher.File.Tests/**/*]
 
+publisher-healthchecks-io:
+  - changed-files:
+    - any-glob-to-any-file: [src/HealthChecks.Publisher.HealthchecksIO/**/*, test/HealthChecks.Publisher.HealthchecksIO.Tests/**/*]
+
 seq:
   - changed-files:
     - any-glob-to-any-file: [src/HealthChecks.Publisher.Seq/**/*]
