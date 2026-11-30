@@ -284,6 +284,11 @@ In a real scenario, maybe one, maybe some, but not all the pods will be non read
 
 This has been a little introduction to how can you use Health Checks and benefit from it when you are running containers within an orchestrator.
 
+## Worker containers
+
+A worker without an HTTP endpoint can publish its health status to a local file. The file publisher package documents Generic Host registration and an `exec` probe that checks the file's age.
+[File publisher examples](../src/HealthChecks.Publisher.File/README.md)
+
 
 
 
