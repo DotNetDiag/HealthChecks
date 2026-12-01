@@ -5,21 +5,29 @@ namespace HealthChecks.InfluxDB.Tests.Functional;
 
 public class influxdb_healthcheck_should
 {
-    [Fact]
-    public async Task report_configured_failure_status_if_influxdb_ping_fails()
+    [Theory]
+    [InlineData(HealthStatus.Unhealthy)]
+    [InlineData(HealthStatus.Degraded)]
+    public async Task report_configured_failure_status_if_influxdb_ping_fails(HealthStatus failureStatus)
     {
-        using var httpClient = new HttpClient(new UnavailablePingHandler());
+        using var ready = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""{"status":"ready"}""", global::System.Text.Encoding.UTF8, "application/json")
+        };
+        using var unavailablePing = new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+        using var httpClient = new HttpClient(new UnavailablePingHandler(ready, unavailablePing));
         var options = new InfluxDBClientOptions("http://influxdb.test") { HttpClient = httpClient };
         using var client = new InfluxDBClient(options);
         using var check = new InfluxDBHealthCheck(client);
         var context = new HealthCheckContext
         {
-            Registration = new HealthCheckRegistration("influxdb", check, HealthStatus.Degraded, tags: null)
+            Registration = new HealthCheckRegistration("influxdb", check, failureStatus, tags: null)
         };
 
         var result = await check.CheckHealthAsync(context, TestContext.Current.CancellationToken);
 
-        result.Status.ShouldBe(HealthStatus.Degraded);
+        result.Status.ShouldBe(failureStatus);
+        result.Exception.ShouldBeNull();
         result.Description.ShouldNotBeNull().ShouldStartWith("Ping:False");
     }
 
@@ -73,20 +81,15 @@ public class influxdb_healthcheck_should
         using var response = await server.CreateRequest("/health").GetAsync();
 
         response.StatusCode.ShouldBe(expectedStatusCode);
+        string status = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        status.ShouldBe(failureStatus.ToString());
     }
 
-    private sealed class UnavailablePingHandler : HttpMessageHandler
+    private sealed class UnavailablePingHandler(HttpResponseMessage ready, HttpResponseMessage unavailablePing) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var response = request.RequestUri?.AbsolutePath == "/ready"
-                ? new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new StringContent("""{"status":"ready"}""", global::System.Text.Encoding.UTF8, "application/json")
-                }
-                : new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
-
-            return Task.FromResult(response);
+            return Task.FromResult(request.RequestUri?.AbsolutePath == "/ready" ? ready : unavailablePing);
         }
     }
 }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using DotNet.Testcontainers.Builders;
 using StackExchange.Redis;
+using Testcontainers.Redis;
 
 namespace HealthChecks.Redis.Tests.Functional;
 
@@ -36,6 +37,7 @@ public class RedisSentinelHealthCheckTests
         var connectionString = $"127.0.0.1:{sentinelPort},serviceName={serviceName},abortConnect=false,asyncTimeout=1000,connectTimeout=5000,configCheckSeconds=1";
         var configuration = ConfigurationOptions.Parse(connectionString);
         configuration.BacklogPolicy = BacklogPolicy.FailFast;
+        configuration.ClientName = "app,connectTimeout=not-an-int";
         using var connection = await ConnectionMultiplexer.ConnectAsync(configuration).WaitAsync(cancellationToken);
         var services = new ServiceCollection();
         services.AddLogging();
@@ -62,16 +64,42 @@ public class RedisSentinelHealthCheckTests
         var failover = await container.ExecAsync(["redis-cli", "-p", sentinelPort.ToString(), "SENTINEL", "FAILOVER", serviceName], cancellationToken);
         failover.Stdout.Trim().ShouldBe("OK");
 
-        for (int attempt = 0; attempt < 120 && (newPrimary.IsReplica || !newPrimary.IsConnected); attempt++)
+        var recoveredReport = failoverReport;
+        for (int attempt = 0; attempt < 120 && recoveredReport.Status != HealthStatus.Healthy; attempt++)
         {
             await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken);
+            recoveredReport = await checks.CheckHealthAsync(cancellationToken);
         }
 
         newPrimary.IsConnected.ShouldBeTrue();
         newPrimary.IsReplica.ShouldBeFalse();
+        recoveredReport.Entries["connection-string"].Status.ShouldBe(HealthStatus.Healthy);
+        recoveredReport.Entries["shared-connection"].Status.ShouldBe(HealthStatus.Healthy);
+    }
 
-        var recoveredReport = await checks.CheckHealthAsync(cancellationToken);
-        recoveredReport.Status.ShouldBe(HealthStatus.Healthy);
+    [Theory]
+    [InlineData("auth,connectTimeout=not-an-int")]
+    [InlineData("auth,serviceName=misleading")]
+    public async Task Probes_a_standalone_connection_created_with_option_delimiters_in_its_password(string password)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(25));
+        await using var container = new RedisBuilder($"{RedisContainerFixture.Registry}/{RedisContainerFixture.Image}:{RedisContainerFixture.Tag}")
+            .WithCommand("redis-server", "--requirepass", password)
+            .Build();
+        await container.StartAsync(timeout.Token);
+        var configuration = ConfigurationOptions.Parse(container.GetConnectionString());
+        configuration.Password = password;
+        using var connection = await ConnectionMultiplexer.ConnectAsync(configuration).WaitAsync(timeout.Token);
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddHealthChecks()
+            .AddRedis(connection, timeout: TimeSpan.FromSeconds(2));
+        using var provider = services.BuildServiceProvider();
+        var report = await provider.GetRequiredService<HealthCheckService>().CheckHealthAsync(timeout.Token);
+        report.Status.ShouldBe(HealthStatus.Healthy);
     }
 
     private static (int Primary, int Replica, int Sentinel) GetDistinctPorts()
