@@ -55,6 +55,7 @@ Use this chapter to choose the right package family first, then open the [packag
 - [Artemis]({{ '/reference/readmes/src/HealthChecks-Artemis/' | relative_url }})
 - [ClickHouse]({{ '/reference/readmes/src/HealthChecks-ClickHouse/' | relative_url }})
 - [CockroachDB]({{ '/reference/readmes/src/HealthChecks-CockroachDb/' | relative_url }})
+- [Couchbase]({{ '/reference/readmes/src/HealthChecks-Couchbase/' | relative_url }})
 - [Cosmos DB]({{ '/reference/readmes/src/HealthChecks-CosmosDb/' | relative_url }})
 - `DotNetDiag.HealthChecks.Dapr`
 - [DuckDB]({{ '/reference/readmes/src/HealthChecks-DuckDb/' | relative_url }})

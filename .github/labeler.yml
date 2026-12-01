@@ -59,6 +59,10 @@ consul:
   - changed-files:
     - any-glob-to-any-file: [src/HealthChecks.Consul/**/*]
 
+couchbase:
+  - changed-files:
+    - any-glob-to-any-file: [src/HealthChecks.Couchbase/**/*, test/HealthChecks.Couchbase.Tests/**/*]
+
 containerregistry:
   - changed-files:
     - any-glob-to-any-file: [src/HealthChecks.ContainerRegistry/**/*]
