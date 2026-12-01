@@ -48,6 +48,8 @@ public class RedisHealthCheck : IHealthCheck
     /// <inheritdoc />
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
+        bool isSentinelManaged = false;
+
         try
         {
             IConnectionMultiplexer? connection = _connectionMultiplexer ?? _connectionMultiplexerFactory?.Invoke();
@@ -85,6 +87,19 @@ public class RedisHealthCheck : IHealthCheck
                 }
             }
 
+            isSentinelManaged = connection is ConnectionMultiplexer redisConnection
+                && !string.IsNullOrEmpty(ConfigurationOptions.Parse(redisConnection.Configuration, ignoreUnknown: true).ServiceName);
+
+            if (isSentinelManaged)
+            {
+                // StackExchange.Redis tracks Sentinel promotions on the managed connection.
+                // A replica or a formerly configured primary is not required to respond.
+                cancellationToken.ThrowIfCancellationRequested();
+                var pingTask = connection!.GetDatabase().PingAsync(CommandFlags.DemandMaster);
+                await TimeoutAsync(pingTask, cancellationToken).ConfigureAwait(false);
+                return HealthCheckResult.Healthy();
+            }
+
             foreach (var endPoint in connection!.GetEndPoints(configuredOnly: true))
             {
                 var server = connection.GetServer(endPoint);
@@ -118,7 +133,8 @@ public class RedisHealthCheck : IHealthCheck
         }
         catch (Exception ex)
         {
-            if (_redisConnectionString is not null)
+            // Keep Sentinel subscriptions active across transient probe failures and promotions.
+            if (_redisConnectionString is not null && !isSentinelManaged)
             {
                 _connections.TryRemove(_redisConnectionString, out var connection);
 #pragma warning disable IDISP007 // Don't dispose injected [false positive here]
@@ -130,7 +146,7 @@ public class RedisHealthCheck : IHealthCheck
     }
 
     // Remove when https://github.com/StackExchange/StackExchange.Redis/issues/1039 is done
-    private static async Task<ConnectionMultiplexer> TimeoutAsync(Task<ConnectionMultiplexer> task, CancellationToken cancellationToken)
+    private static async Task<T> TimeoutAsync<T>(Task<T> task, CancellationToken cancellationToken)
     {
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var completedTask = await Task.
