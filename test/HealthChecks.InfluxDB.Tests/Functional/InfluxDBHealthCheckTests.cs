@@ -29,15 +29,17 @@ public class influxdb_healthcheck_should
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
-    [Fact]
-    public async Task be_unhealthy_if_influxdb_is_unavailable()
+    [Theory]
+    [InlineData(HealthStatus.Unhealthy, HttpStatusCode.ServiceUnavailable)]
+    [InlineData(HealthStatus.Degraded, HttpStatusCode.OK)]
+    public async Task report_configured_failure_status_if_influxdb_is_unavailable(HealthStatus failureStatus, HttpStatusCode expectedStatusCode)
     {
         using var host = TestHostHelper.Build(webHostBuilder => webHostBuilder
             .ConfigureServices(services =>
             {
                 services
                     .AddHealthChecks()
-                    .AddInfluxDB("http://localhost:8086/?org=influxdata&bucket=dummy&latest=-72h", "ci_user_unavailable", "password", "influxdb", tags: ["influxdb"]);
+                    .AddInfluxDB("http://localhost:8086/?org=influxdata&bucket=dummy&latest=-72h", "ci_user_unavailable", "password", "influxdb", failureStatus: failureStatus, tags: ["influxdb"]);
             })
             .Configure(app =>
             {
@@ -51,6 +53,6 @@ public class influxdb_healthcheck_should
 
         using var response = await server.CreateRequest("/health").GetAsync();
 
-        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        response.StatusCode.ShouldBe(expectedStatusCode);
     }
 }
