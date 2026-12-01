@@ -70,8 +70,10 @@ public class nats_healthcheck_should
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
-    [Fact]
-    public async Task be_unhealthy_when_nats_is_unavailable()
+    [Theory]
+    [InlineData(HealthStatus.Unhealthy, HttpStatusCode.ServiceUnavailable)]
+    [InlineData(HealthStatus.Degraded, HttpStatusCode.OK)]
+    public async Task report_configured_failure_status_when_nats_is_unavailable(HealthStatus failureStatus, HttpStatusCode expectedStatusCode)
     {
         using var host = TestHostHelper.Build(webHostBuilder => webHostBuilder
             .ConfigureServices(services =>
@@ -84,9 +86,10 @@ public class nats_healthcheck_should
                             var options = NatsOpts.Default with
                             {
                                 Url = ConnectionStringDoesNotExistOrStopped,
+                                ConnectTimeout = TimeSpan.FromSeconds(1),
                             };
                             return new NatsConnection(options);
-                        }, tags: new string[] { "nats" });
+                        }, failureStatus: failureStatus, tags: new string[] { "nats" }, timeout: TimeSpan.FromSeconds(3));
             })
             .Configure(app =>
             {
@@ -100,6 +103,15 @@ public class nats_healthcheck_should
 
         using var response = await server.CreateRequest("/health").GetAsync();
 
-        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        response.StatusCode.ShouldBe(expectedStatusCode);
+    }
+
+    [Fact]
+    public async Task observe_cancellation_before_sending_a_ping()
+    {
+        await using var connection = new NatsConnection();
+        var check = new NatsHealthCheck(connection);
+
+        await Should.ThrowAsync<OperationCanceledException>(() => check.CheckHealthAsync(new HealthCheckContext(), new CancellationToken(canceled: true)));
     }
 }

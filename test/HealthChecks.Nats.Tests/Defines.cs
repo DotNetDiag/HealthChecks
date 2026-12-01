@@ -2,10 +2,10 @@ namespace HealthChecks.Nats.Tests;
 
 internal class Defines
 {
-    public const string DefaultLocalConnectionString = "nats://localhost:4222";
+    public const string DefaultLocalConnectionString = "nats://127.0.0.1:4222";
     public const string DemoConnectionString = "nats://demo.nats.io:4222";
     public const string MixedLocalUrl = "nats://localhost:4222, nats://localhost:8222";
-    public const string ConnectionStringDoesNotExistOrStopped = "nats://DoesNotExist:4222";
+    public const string ConnectionStringDoesNotExistOrStopped = "nats://127.0.0.1:1";
 
     public const string CredentialsPathDoesnExist = nameof(CredentialsPathDoesnExist);
 

@@ -31,6 +31,10 @@ flags:
     carryforward: true
   AzureKeyVault:
     carryforward: true
+  AzureKeyVaultCertificates:
+    carryforward: true
+  AzureKeyVaultKeys:
+    carryforward: true
   AzureSearch:
     carryforward: true
   AzureServiceBus:

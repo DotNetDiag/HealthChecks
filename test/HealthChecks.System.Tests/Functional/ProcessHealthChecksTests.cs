@@ -52,14 +52,16 @@ public class process_healthcheck_should
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
     }
 
-    [Fact]
-    public async Task be_unhealthy_when_the_predicate_throws_exception()
+    [Theory]
+    [InlineData(HealthStatus.Unhealthy, HttpStatusCode.ServiceUnavailable)]
+    [InlineData(HealthStatus.Degraded, HttpStatusCode.OK)]
+    public async Task report_configured_failure_status_when_the_predicate_throws_exception(HealthStatus failureStatus, HttpStatusCode expectedStatusCode)
     {
         using var host = TestHostHelper.Build(webHostBuilder => webHostBuilder
             .ConfigureServices(services =>
             {
                 services.AddHealthChecks()
-                    .AddProcessHealthCheck("someproc", p => !p.First().HasExited);
+                    .AddProcessHealthCheck("someproc", _ => throw new InvalidOperationException(), failureStatus: failureStatus);
             })
             .Configure(app =>
             {
@@ -71,6 +73,6 @@ public class process_healthcheck_should
 
         var server = host.GetTestServer();
         using var response = await server.CreateRequest("/health").GetAsync();
-        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        response.StatusCode.ShouldBe(expectedStatusCode);
     }
 }
