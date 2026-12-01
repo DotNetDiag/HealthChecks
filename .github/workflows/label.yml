@@ -8,7 +8,7 @@
 name: Labeler
 on:
   pull_request_target:
-    types: [opened]
+    types: [opened, reopened, synchronize]
 
 permissions:
   contents: read
