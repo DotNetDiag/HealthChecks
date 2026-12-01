@@ -43,6 +43,8 @@ flags:
     carryforward: true
   Consul:
     carryforward: true
+  Couchbase:
+    carryforward: true
   ContainerRegistry:
     carryforward: true
   CosmosDb:

@@ -33,6 +33,8 @@
     <PackageVersion Include="CassandraCSharpDriver" Version="3.23.0" />
     <PackageVersion Include="ClickHouse.Driver" Version="1.3.0" />
     <PackageVersion Include="Confluent.Kafka" Version="2.15.0" />
+    <PackageVersion Include="CouchbaseNetClient" Version="3.8.1" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="CouchbaseNetClient" Version="3.10.1" Condition="'$(TargetFramework)' != 'net8.0'" />
     <PackageVersion Include="coverlet.collector" Version="10.0.1" />
     <PackageVersion Include="Dapr.Client" Version="1.18.4" />
     <PackageVersion Include="DogStatsD-CSharp-Client" Version="9.2.0" />
@@ -142,12 +144,14 @@
     <PackageVersion Include="System.Text.Encodings.Web" Version="10.0.*" Condition="'$(TargetFramework)' == 'net10.0'" />
     <PackageVersion Include="System.Text.Encodings.Web" Version="11.0.*" Condition="'$(TargetFramework)' == 'net11.0'" />
     <PackageVersion Include="System.Text.Json" Version="8.0.*" />
+    <PackageVersion Include="Snappier" Version="1.3.1" />
     <PackageVersion Include="System.Threading.Channels" Version="8.0.*" Condition="'$(TargetFramework)' != 'net10.0' And '$(TargetFramework)' != 'net11.0'" />
     <PackageVersion Include="System.Threading.Channels" Version="10.0.*" Condition="'$(TargetFramework)' == 'net10.0'" />
     <PackageVersion Include="System.Threading.Channels" Version="11.0.*" Condition="'$(TargetFramework)' == 'net11.0'" />
     <PackageVersion Include="Testcontainers" Version="4.14.0" />
     <PackageVersion Include="Testcontainers.Cassandra" Version="4.14.0" />
     <PackageVersion Include="Testcontainers.ClickHouse" Version="4.14.0" />
+    <PackageVersion Include="Testcontainers.Couchbase" Version="4.14.0" />
     <PackageVersion Include="Testcontainers.Db2" Version="4.14.0" />
     <PackageVersion Include="Testcontainers.FirebirdSql" Version="4.14.0" />
     <PackageVersion Include="Testcontainers.Kafka" Version="4.14.0" />
