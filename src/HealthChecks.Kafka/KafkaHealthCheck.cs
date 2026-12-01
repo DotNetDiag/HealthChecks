@@ -50,15 +50,15 @@ public class KafkaHealthCheck : IHealthCheck, IDisposable
             if (_disposed)
                 throw new ObjectDisposedException(nameof(KafkaHealthCheck));
 
-            if (_producer is null)
-            {
-                var builder = new ProducerBuilder<string, string>(_options.Configuration);
-                _options.Configure?.Invoke(builder);
-                _producer = builder.Build();
-            }
-
-            return _producer;
+            return _producer ??= _options.ProducerFactory?.Invoke() ?? BuildProducer();
         }
+    }
+
+    private IProducer<string, string> BuildProducer()
+    {
+        var builder = new ProducerBuilder<string, string>(_options.Configuration);
+        _options.Configure?.Invoke(builder);
+        return builder.Build();
     }
 
     public virtual void Dispose()
