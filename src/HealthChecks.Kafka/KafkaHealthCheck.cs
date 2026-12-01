@@ -10,7 +10,9 @@ namespace HealthChecks.Kafka;
 public class KafkaHealthCheck : IHealthCheck, IDisposable
 {
     private readonly KafkaHealthCheckOptions _options;
+    private readonly object _producerLock = new();
     private IProducer<string, string>? _producer;
+    private bool _disposed;
 
     public KafkaHealthCheck(KafkaHealthCheckOptions options)
     {
@@ -23,16 +25,10 @@ public class KafkaHealthCheck : IHealthCheck, IDisposable
     {
         try
         {
-            if (_producer == null)
-            {
-                var builder = new ProducerBuilder<string, string>(_options.Configuration);
-                _options.Configure?.Invoke(builder);
-                _producer ??= builder.Build();
-            }
-
+            var producer = GetOrCreateProducer();
             var message = _options.MessageBuilder(_options);
 
-            var result = await _producer.ProduceAsync(_options.Topic ?? KafkaHealthCheckBuilderExtensions.DEFAULT_TOPIC, message, cancellationToken).ConfigureAwait(false);
+            var result = await producer.ProduceAsync(_options.Topic ?? KafkaHealthCheckBuilderExtensions.DEFAULT_TOPIC, message, cancellationToken).ConfigureAwait(false);
 
             if (result.Status == PersistenceStatus.NotPersisted)
             {
@@ -47,5 +43,34 @@ public class KafkaHealthCheck : IHealthCheck, IDisposable
         }
     }
 
-    public virtual void Dispose() => _producer?.Dispose();
+    private IProducer<string, string> GetOrCreateProducer()
+    {
+        lock (_producerLock)
+        {
+            if (_disposed)
+                throw new ObjectDisposedException(nameof(KafkaHealthCheck));
+
+            if (_producer is null)
+            {
+                var builder = new ProducerBuilder<string, string>(_options.Configuration);
+                _options.Configure?.Invoke(builder);
+                _producer = builder.Build();
+            }
+
+            return _producer;
+        }
+    }
+
+    public virtual void Dispose()
+    {
+        IProducer<string, string>? producer;
+        lock (_producerLock)
+        {
+            _disposed = true;
+            producer = _producer;
+            _producer = null;
+        }
+
+        producer?.Dispose();
+    }
 }
