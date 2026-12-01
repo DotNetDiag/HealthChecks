@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 #if !NET11_0_OR_GREATER
@@ -5,8 +6,6 @@ using System.Net.Http.Json;
 #endif
 using System.Text;
 using System.Text.Json;
-using Ductus.FluentDocker.Builders;
-using Ductus.FluentDocker.Services;
 
 namespace HealthChecks.Elasticsearch.Tests.Fixtures;
 
@@ -14,52 +13,96 @@ public class ElasticContainerFixture : IAsyncLifetime
 {
     private static readonly TimeSpan StartTimeout = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ComposeCommandTimeout = TimeSpan.FromSeconds(30);
     private static readonly Uri ElasticsearchServerUri = new("https://localhost:9200");
 
     public const string ELASTIC_PASSWORD = "abcDEF123!";
-    private readonly ICompositeService _compositeService;
+    private readonly string _composeFilePath = ResolveComposeFilePath();
+    private readonly string _projectName = $"healthchecks-elasticsearch-{Guid.NewGuid():N}";
 
-    public string? ApiKey { get; set; }
-
-    public ElasticContainerFixture()
-    {
-        var composeFilePath = ResolveComposeFilePath();
-
-        _compositeService = new Builder()
-            .UseContainer()
-            .UseCompose()
-            .FromFile(composeFilePath)
-            .ForceRecreate()
-            .Build()
-            .Start();
-    }
+    public string? ApiKey { get; private set; }
 
     public string GetConnectionString() => ElasticsearchServerUri.ToString();
 
     public async ValueTask InitializeAsync()
     {
-        using var httpClient = CreateHttpClient();
-        ApiKey = await SetApiKeyInElasticSearchAsync(httpClient).ConfigureAwait(false);
-    }
-
-    public ValueTask DisposeAsync()
-    {
-        Dispose();
-        return ValueTask.CompletedTask;
-    }
-
-    protected virtual void Dispose(bool disposing)
-    {
-        if (disposing)
+        try
         {
-            _compositeService.Dispose();
+            await RunComposeAsync(TimeSpan.FromSeconds(150), "up", "--wait", "--wait-timeout", "120").ConfigureAwait(false);
+
+            using var httpClient = CreateHttpClient();
+            ApiKey = await SetApiKeyInElasticSearchAsync(httpClient).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            string status = await CollectDiagnosticsAsync("ps", "--all").ConfigureAwait(false);
+            string logs = await CollectDiagnosticsAsync("logs", "--no-color", "--tail", "100", "setup", "es01").ConfigureAwait(false);
+            throw new InvalidOperationException(
+                $"Elasticsearch test fixture initialization failed.{Environment.NewLine}{status}{Environment.NewLine}{logs}",
+                exception);
         }
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
-        Dispose(true);
-        GC.SuppressFinalize(this);
+        await RunComposeAsync(ComposeCommandTimeout, "down", "--volumes").ConfigureAwait(false);
+    }
+
+    private async Task<string> CollectDiagnosticsAsync(params string[] arguments)
+    {
+        try
+        {
+            return await RunComposeAsync(ComposeCommandTimeout, arguments).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            return exception.Message;
+        }
+    }
+
+    private async Task<string> RunComposeAsync(TimeSpan timeout, params string[] arguments)
+    {
+        var startInfo = new ProcessStartInfo("docker")
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        foreach (string argument in new[] { "compose", "--file", _composeFilePath, "--project-name", _projectName })
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
+
+        foreach (string argument in arguments)
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
+
+        string command = $"docker compose {string.Join(' ', arguments)}";
+        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException($"Could not start {command}.");
+        using var cancellation = new CancellationTokenSource(timeout);
+        Task<string> standardOutput = process.StandardOutput.ReadToEndAsync();
+        Task<string> standardError = process.StandardError.ReadToEndAsync();
+
+        try
+        {
+            await process.WaitForExitAsync(cancellation.Token).ConfigureAwait(false);
+            await Task.WhenAll(standardOutput, standardError).WaitAsync(cancellation.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException exception)
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+
+            throw new TimeoutException($"{command} timed out after {timeout}.", exception);
+        }
+
+        string output = (await standardOutput.ConfigureAwait(false)) + (await standardError.ConfigureAwait(false));
+        return process.ExitCode == 0
+            ? output
+            : throw new InvalidOperationException($"{command} exited with code {process.ExitCode}.{Environment.NewLine}{output}");
     }
 
     private static string ResolveComposeFilePath()
