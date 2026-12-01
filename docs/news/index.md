@@ -15,6 +15,10 @@ paths_kicker: Jump to the right update stream
 paths_title: Read by change type
 paths_description: Use this page for historical context and documentation refresh tracking, then continue into the manual or guides.
 landing_paths:
+  - kicker: Package changes
+    title: Package retirements and migrations
+    description: Find the last published versions of retired packages and how to migrate to their replacements.
+    url: /reference/package-retirements/
   - kicker: Historical record
     title: HealthChecks UI changelog
     description: Review the published UI change history and compatibility notes.

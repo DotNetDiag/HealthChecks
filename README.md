@@ -150,7 +150,7 @@ HealthChecks packages include health checks for:
 | Vault | [![Nuget](https://img.shields.io/nuget/dt/DotNetDiag.HealthChecks.Vault)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Vault) | [![Nuget](https://img.shields.io/nuget/v/DotNetDiag.HealthChecks.Vault)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.Vault) | [![view](https://img.shields.io/github/issues/DotNetDiag/HealthChecks/vault)](https://github.com/DotNetDiag/HealthChecks/labels/vault) | HashiCorp Vault `/sys/health` states |
 | ZooKeeper | [![Nuget](https://img.shields.io/nuget/dt/DotNetDiag.HealthChecks.ZooKeeper)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.ZooKeeper) | [![Nuget](https://img.shields.io/nuget/v/DotNetDiag.HealthChecks.ZooKeeper)](https://www.nuget.org/packages/DotNetDiag.HealthChecks.ZooKeeper) | [![view](https://img.shields.io/github/issues/DotNetDiag/HealthChecks/zookeeper)](https://github.com/DotNetDiag/HealthChecks/labels/zookeeper) | Apache ZooKeeper connectivity and znode existence |
 
-KurrentDB replaces the two EventStore health check packages. See the notices for the previous packages. [EventStore TCP](src/HealthChecks.EventStore/README.md) · [EventStore gRPC](src/HealthChecks.EventStore.gRPC/README.md)
+The EventStore TCP and gRPC health check packages are retired after 11.0.3. KurrentDB is their replacement for servers with a gRPC endpoint. [Package retirements and migrations](docs/reference/package-retirements.md)
 
 > We support netcoreapp 2.2, 3.0 and 3.1. Please use package versions 2.2.X, 3.0.X and 3.1.X to target different versions.
 

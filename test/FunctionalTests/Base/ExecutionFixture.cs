@@ -1,14 +1,11 @@
-﻿using System;
+namespace FunctionalTests.Base;
 
-namespace FunctionalTests.Base
+public class ExecutionFixture
 {
-    public class ExecutionFixture
-    {
-        public bool IsAppVeyorExecution { get; private set; }
+    public bool IsAppVeyorExecution { get; private set; }
 
-        public ExecutionFixture()
-        {
-            IsAppVeyorExecution = Environment.GetEnvironmentVariable("Appveyor")?.ToUpperInvariant() == "TRUE";
-        }
+    public ExecutionFixture()
+    {
+        IsAppVeyorExecution = Environment.GetEnvironmentVariable("Appveyor")?.ToUpperInvariant() == "TRUE";
     }
 }

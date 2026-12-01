@@ -19,7 +19,6 @@ Set the connection string to a gRPC endpoint such as `kurrentdb://localhost:2113
 
 ## Upgrade from EventStore
 
-- If you use `DotNetDiag.HealthChecks.EventStore.gRPC`, replace that package with `DotNetDiag.HealthChecks.KurrentDB` and change `AddEventStore` to `AddKurrentDB`. The client also accepts legacy `esdb://` gRPC connection strings. If your health endpoint selects checks by name, set `name: "eventstore"` to keep its previous registration name. The package targets .NET 8, .NET 10 and .NET 11.
-- If you use `DotNetDiag.HealthChecks.EventStore` with the legacy TCP protocol, you can keep using your installed version. To move to KurrentDB, enable a gRPC endpoint on a supported server and replace the old TCP connection string and separate login arguments with a gRPC connection string. Applications that need .NET Standard 2.0 can stay on the existing TCP package version.
+Both EventStore health check packages are retired after 11.0.3. The migration guide covers the package and API changes, gRPC connection strings, and the move from legacy TCP. [Package retirements and migrations](https://github.com/DotNetDiag/HealthChecks/blob/master/docs/reference/package-retirements.md)
 
 [Source and API](https://github.com/DotNetDiag/HealthChecks/tree/master/src/HealthChecks.KurrentDB)
