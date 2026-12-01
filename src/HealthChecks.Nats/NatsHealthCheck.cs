@@ -8,19 +8,17 @@ namespace HealthChecks.Nats;
 /// </summary>
 public sealed class NatsHealthCheck(INatsConnection connection) : IHealthCheck
 {
-    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default) =>
-        await TryConnectAsync(connection).ConfigureAwait(false);
-
-    private static async Task<HealthCheckResult> TryConnectAsync(INatsConnection natsConnection)
+    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
         try
         {
-            await natsConnection.ConnectAsync().ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            await connection.PingAsync(cancellationToken).ConfigureAwait(false);
             return HealthCheckResult.Healthy();
         }
-        catch (Exception)
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
-            return HealthCheckResult.Unhealthy();
+            return new HealthCheckResult(context.Registration.FailureStatus, exception: ex);
         }
     }
 }
