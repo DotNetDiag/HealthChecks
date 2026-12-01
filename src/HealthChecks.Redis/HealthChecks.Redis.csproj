@@ -7,7 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="StackExchange.Redis" />
+    <PackageReference Include="StackExchange.Redis" Condition="'$(TargetFramework)' != 'net11.0'" />
+    <!-- Sentinel connection events need the .NET 11-compatible delegate enumeration. -->
+    <PackageReference Include="StackExchange.Redis" VersionOverride="3.4.35" Condition="'$(TargetFramework)' == 'net11.0'" />
   </ItemGroup>
 
 </Project>
