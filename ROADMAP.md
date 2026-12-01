@@ -85,7 +85,7 @@ This roadmap tracks health check packages that core maintainers are actively con
     - Periodic health report heartbeats for hosted and self-hosted Healthchecks, with per-destination check selection, Ping API acknowledgment validation, package docs, CI metadata, and API approval.
 
 22. ✅ `HealthChecks.KurrentDB`
-    - KurrentDB gRPC health checks using the official .NET client. See the package README for migration from the previous EventStore packages. [Issue #64](https://github.com/DotNetDiag/HealthChecks/issues/64)
+    - KurrentDB gRPC health checks using the official .NET client. [Package retirements and migrations](docs/reference/package-retirements.md) [Issue #64](https://github.com/DotNetDiag/HealthChecks/issues/64)
 
 23. ✅ `HealthChecks.Azure.KeyVault.Certificates` / `HealthChecks.Azure.KeyVault.Keys`
     - Azure SDK client registration and read-only probes for vault reachability or required resource presence.

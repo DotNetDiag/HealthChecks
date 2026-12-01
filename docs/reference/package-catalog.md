@@ -11,6 +11,8 @@ Use this chapter to choose the right package family first, then open the [packag
 - UI packages use the `DotNetDiag.HealthChecks.UI.*` convention and are covered in the [UI manual]({{ '/reference/ui-manual/' | relative_url }}).
 - Publisher packages use the `DotNetDiag.HealthChecks.Publisher.*` convention and are covered in [publishers and metrics]({{ '/reference/publishers-and-metrics/' | relative_url }}).
 
+See [package retirements and migrations]({{ '/reference/package-retirements/' | relative_url }}) for past package names, their last published versions, and supported replacements.
+
 ## Core and platform checks
 
 - [Application Status]({{ '/reference/readmes/src/HealthChecks-ApplicationStatus/' | relative_url }})

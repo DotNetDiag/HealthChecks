@@ -63,10 +63,6 @@ flags:
     carryforward: true
   Elasticsearch:
     carryforward: true
-  EventStore:
-    carryforward: true
-  EventStore.gRPC:
-    carryforward: true
   KurrentDB:
     carryforward: true
   Firebird:

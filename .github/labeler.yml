@@ -97,7 +97,7 @@ elasticsearch:
 
 eventstore:
   - changed-files:
-    - any-glob-to-any-file: [src/HealthChecks.EventStore*/**/*, src/HealthChecks.KurrentDB/**/*]
+    - any-glob-to-any-file: [src/HealthChecks.KurrentDB/**/*]
 
 firebird:
   - changed-files:
