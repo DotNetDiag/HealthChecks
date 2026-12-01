@@ -1,9 +1,28 @@
 using System.Net;
+using InfluxDB.Client;
 
 namespace HealthChecks.InfluxDB.Tests.Functional;
 
 public class influxdb_healthcheck_should
 {
+    [Fact]
+    public async Task report_configured_failure_status_if_influxdb_ping_fails()
+    {
+        using var httpClient = new HttpClient(new UnavailablePingHandler());
+        var options = new InfluxDBClientOptions("http://influxdb.test") { HttpClient = httpClient };
+        using var client = new InfluxDBClient(options);
+        using var check = new InfluxDBHealthCheck(client);
+        var context = new HealthCheckContext
+        {
+            Registration = new HealthCheckRegistration("influxdb", check, HealthStatus.Degraded, tags: null)
+        };
+
+        var result = await check.CheckHealthAsync(context, TestContext.Current.CancellationToken);
+
+        result.Status.ShouldBe(HealthStatus.Degraded);
+        result.Description.ShouldNotBeNull().ShouldStartWith("Ping:False");
+    }
+
     [Fact]
     public async Task be_healthy_if_influxdb_is_available()
     {
@@ -54,5 +73,20 @@ public class influxdb_healthcheck_should
         using var response = await server.CreateRequest("/health").GetAsync();
 
         response.StatusCode.ShouldBe(expectedStatusCode);
+    }
+
+    private sealed class UnavailablePingHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var response = request.RequestUri?.AbsolutePath == "/ready"
+                ? new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("""{"status":"ready"}""", global::System.Text.Encoding.UTF8, "application/json")
+                }
+                : new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+
+            return Task.FromResult(response);
+        }
     }
 }
