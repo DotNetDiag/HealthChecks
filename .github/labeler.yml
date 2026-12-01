@@ -127,6 +127,10 @@ harbor:
   - changed-files:
     - any-glob-to-any-file: [src/HealthChecks.Harbor/**/*]
 
+hazelcast:
+  - changed-files:
+    - any-glob-to-any-file: [src/HealthChecks.Hazelcast/**/*, test/HealthChecks.Hazelcast.Tests/**/*]
+
 ibmdb2:
   - changed-files:
     - any-glob-to-any-file: [src/HealthChecks.IbmDb2/**/*]

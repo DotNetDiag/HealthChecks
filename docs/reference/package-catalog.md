@@ -68,6 +68,7 @@ Use this chapter to choose the right package family first, then open the [packag
 - [Grafana]({{ '/reference/readmes/src/HealthChecks-Grafana/' | relative_url }})
 - `DotNetDiag.HealthChecks.Gremlin`
 - `DotNetDiag.HealthChecks.Hangfire`
+- [Hazelcast]({{ '/reference/readmes/src/HealthChecks-Hazelcast/' | relative_url }})
 - [IbmMQ]({{ '/reference/readmes/src/HealthChecks-IbmMQ/' | relative_url }})
 - [InfluxDB]({{ '/reference/readmes/src/HealthChecks-InfluxDB/' | relative_url }})
 - `DotNetDiag.HealthChecks.Kafka`

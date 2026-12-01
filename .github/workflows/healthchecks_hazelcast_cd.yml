@@ -1,0 +1,16 @@
+name: Legacy HealthChecks Hazelcast CD
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/reusable_cd_workflow.yml
+    secrets: inherit
+    with:
+      BUILD_CONFIG: Release
+      PROJECT_PATH: ./src/HealthChecks.Hazelcast/HealthChecks.Hazelcast.csproj

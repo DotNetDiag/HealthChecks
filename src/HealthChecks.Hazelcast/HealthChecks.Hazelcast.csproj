@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>$(DefaultNetCoreTargetFrameworks)</TargetFrameworks>
+    <PackageTags>$(PackageTags);Hazelcast;Cache</PackageTags>
+    <Description>HealthChecks.Hazelcast is the health check package for Hazelcast.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Hazelcast.Net" />
+  </ItemGroup>
+
+</Project>
