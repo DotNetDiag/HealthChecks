@@ -47,13 +47,6 @@ jobs:
         shell: bash
         run: |
           package_version='${{ steps.release_scope.outputs.package_version }}'
-          project_path='${{ inputs.PROJECT_PATH }}'
-          project_path="${project_path#./}"
-
-          if [ "$project_path" = 'src/HealthChecks.Milvus/HealthChecks.Milvus.csproj' ] && [ -n "$package_version" ] && [[ "$package_version" != *-* ]]; then
-            package_version="${package_version}-preview.1"
-          fi
-
           echo "package_version=$package_version" >> "$GITHUB_OUTPUT"
       - name: Summarize tag release scope
         if: ${{ steps.release_scope.outputs.is_tag == 'true' }}

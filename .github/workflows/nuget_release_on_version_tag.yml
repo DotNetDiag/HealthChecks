@@ -121,9 +121,6 @@ jobs:
             if [ "$project_changed" = true ]; then
               package_id=$(dotnet msbuild "$project_path" -nologo -getProperty:PackageId | tail -n 1)
               package_version="$current_version"
-              if [ "$package_id" = 'DotNetDiag.HealthChecks.Milvus' ]; then
-                package_version="${current_version}-preview.1"
-              fi
 
               entries+=("{\"project_path\":\"./$project_path\",\"package_id\":\"$package_id\",\"package_version\":\"$package_version\"}")
               package_descriptors+=("$package_id|$package_version")
