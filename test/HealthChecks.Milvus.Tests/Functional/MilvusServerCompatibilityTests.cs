@@ -12,6 +12,7 @@ public class milvus_server_compatibility_should
         await using var container = await MilvusContainerFixture.CreateContainerAsync(tag);
         using var client = new MilvusClient(container.GetEndpoint());
         var services = new ServiceCollection();
+        services.AddLogging();
         services.AddSingleton(client);
         services.AddHealthChecks().AddMilvus();
 
