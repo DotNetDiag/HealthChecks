@@ -94,7 +94,9 @@ public class ravendb_healthcheck_should(RavenDbContainerFixture ravenDbFixture) 
 
         using var response = await server.CreateRequest("/health").GetAsync();
 
-        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        var responseBody = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable, responseBody);
+        responseBody.ShouldContain("RavenDB request timed out.");
     }
 
     [Fact]

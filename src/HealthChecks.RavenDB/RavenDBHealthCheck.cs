@@ -39,6 +39,11 @@ public class RavenDBHealthCheck : IHealthCheck
     [System.Diagnostics.CodeAnalysis.SuppressMessage("IDisposableAnalyzers.Correctness", "IDISP004:Don't ignore created IDisposable", Justification = "DocumentStore instances are static")]
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
+        if (_options.RequestTimeout == TimeSpan.Zero && !string.IsNullOrWhiteSpace(_options.Database))
+        {
+            return new HealthCheckResult(context.Registration.FailureStatus, "RavenDB request timed out.");
+        }
+
         try
         {
             var value = _stores.GetOrAdd(_options, o =>
