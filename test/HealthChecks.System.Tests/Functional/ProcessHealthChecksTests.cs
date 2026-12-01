@@ -74,5 +74,7 @@ public class process_healthcheck_should
         var server = host.GetTestServer();
         using var response = await server.CreateRequest("/health").GetAsync();
         response.StatusCode.ShouldBe(expectedStatusCode);
+        string status = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        status.ShouldBe(failureStatus.ToString());
     }
 }

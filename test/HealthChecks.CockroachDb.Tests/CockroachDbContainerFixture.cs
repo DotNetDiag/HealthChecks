@@ -1,4 +1,5 @@
 using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Configurations;
 using DotNet.Testcontainers.Containers;
 
 namespace HealthChecks.CockroachDb.Tests;
@@ -34,7 +35,12 @@ public sealed class CockroachDbContainerFixture : IAsyncLifetime
             throw new InvalidOperationException("The test container was not initialized.");
         }
 
-        return new UriBuilder("http", Container.Hostname, Container.GetMappedPublicPort(HttpPort), "/health")
+        return GetNodeHealthEndpoint(Container);
+    }
+
+    private static Uri GetNodeHealthEndpoint(IContainer container)
+    {
+        return new UriBuilder("http", container.Hostname, container.GetMappedPublicPort(HttpPort), "/health")
         {
             Query = "ready=1"
         }.Uri;
@@ -53,13 +59,46 @@ public sealed class CockroachDbContainerFixture : IAsyncLifetime
                 "start-single-node",
                 "--insecure",
                 $"--http-addr=0.0.0.0:{HttpPort}")
-            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request
-                .ForPort(HttpPort)
-                .ForPath("/health")))
+            .WithWaitStrategy(Wait.ForUnixContainer().AddCustomWaitStrategy(
+                new NodeReadinessWaitStrategy(),
+                wait => wait.WithRetries(45).WithInterval(TimeSpan.FromSeconds(1)).WithTimeout(TimeSpan.FromSeconds(45))))
             .Build();
 
-        await container.StartAsync();
+        try
+        {
+            await container.StartAsync(TestContext.Current.CancellationToken);
+            return container;
+        }
+        catch
+        {
+            await container.DisposeAsync();
+            throw;
+        }
+    }
 
-        return container;
+    private sealed class NodeReadinessWaitStrategy : IWaitUntil
+    {
+        private static readonly HttpClient _client = new(new HttpClientHandler { UseProxy = false })
+        {
+            Timeout = TimeSpan.FromSeconds(3)
+        };
+
+        public async Task<bool> UntilAsync(IContainer container)
+        {
+            var cancellationToken = TestContext.Current.CancellationToken;
+            try
+            {
+                using var response = await _client.GetAsync(GetNodeHealthEndpoint(container), cancellationToken);
+                return response.IsSuccessStatusCode;
+            }
+            catch (HttpRequestException)
+            {
+                return false;
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return false;
+            }
+        }
     }
 }

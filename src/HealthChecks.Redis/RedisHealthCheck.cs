@@ -87,8 +87,9 @@ public class RedisHealthCheck : IHealthCheck
                 }
             }
 
-            isSentinelManaged = connection is ConnectionMultiplexer redisConnection
-                && !string.IsNullOrEmpty(ConfigurationOptions.Parse(redisConnection.Configuration, ignoreUnknown: true).ServiceName);
+            isSentinelManaged = _redisConnectionString is { } redisConnectionString
+                ? !string.IsNullOrEmpty(ConfigurationOptions.Parse(redisConnectionString).ServiceName)
+                : connection is ConnectionMultiplexer redisConnection && HasSerializedSentinelServiceName(redisConnection);
 
             if (isSentinelManaged)
             {
@@ -143,6 +144,42 @@ public class RedisHealthCheck : IHealthCheck
             }
             return new HealthCheckResult(context.Registration.FailureStatus, exception: ex);
         }
+    }
+
+    private static bool HasSerializedSentinelServiceName(ConnectionMultiplexer connection)
+    {
+        // The SDK serializes endpoints, then the optional client name and service name, then all other options.
+        // Later option values can contain unescaped commas, so stop as soon as we reach any other option.
+        var configuration = connection.Configuration.AsSpan();
+        int firstEquals = configuration.IndexOf('=');
+        if (firstEquals < 0)
+            return false;
+
+        var prefix = configuration.Slice(0, firstEquals);
+        int firstOption = prefix.LastIndexOf(',') + 1;
+        var endpoints = prefix.Slice(0, firstOption);
+        if (endpoints.StartsWith("!".AsSpan(), StringComparison.Ordinal)
+            || endpoints.IndexOf(",!".AsSpan(), StringComparison.Ordinal) >= 0)
+            return false; // Unix socket paths can themselves contain option delimiters.
+
+        var options = configuration.Slice(firstOption);
+        const string clientNameOption = "name=";
+        if (options.StartsWith(clientNameOption.AsSpan(), StringComparison.Ordinal))
+        {
+            var nameAndOptions = options.Slice(clientNameOption.Length);
+            string clientName = connection.ClientName;
+            if (!nameAndOptions.StartsWith(clientName.AsSpan(), StringComparison.Ordinal)
+                || nameAndOptions.Length <= clientName.Length
+                || nameAndOptions[clientName.Length] != ',')
+                return false;
+
+            options = nameAndOptions.Slice(clientName.Length + 1);
+        }
+
+        const string serviceNameOption = "serviceName=";
+        return options.StartsWith(serviceNameOption.AsSpan(), StringComparison.Ordinal)
+            && options.Length > serviceNameOption.Length
+            && options[serviceNameOption.Length] != ',';
     }
 
     // Remove when https://github.com/StackExchange/StackExchange.Redis/issues/1039 is done
