@@ -23,6 +23,8 @@ public class KafkaHealthCheckOptions
     /// </summary>
     public Action<ProducerBuilder<string, string>>? Configure { get; set; }
 
+    internal Func<IProducer<string, string>>? ProducerFactory { get; set; }
+
     /// <summary>
     /// Delegate to build a message being send to Kafka.
     /// </summary>
