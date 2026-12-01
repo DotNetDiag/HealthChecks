@@ -2,7 +2,7 @@
 
 This health check verifies the ability to communicate with a [Milvus](https://milvus.io/) service by using `Milvus.Client`.
 
-This package is published as prerelease while `Milvus.Client` is prerelease-only.
+This package uses `Milvus.Client` 3.0.1 on every supported .NET target. The health probe uses the legacy `MilvusClient.HealthAsync` API. The integration tests exercise this probe against Milvus server versions 2.4.13, 2.6.2, and 3.0.1.
 
 ## Builder Extension
 

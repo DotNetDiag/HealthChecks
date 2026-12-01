@@ -15,7 +15,7 @@ public sealed class MilvusContainerFixture : IAsyncLifetime
     public string GetConnectionString() => Container?.GetEndpoint().AbsoluteUri ??
         throw new InvalidOperationException("The test container was not initialized.");
 
-    public async ValueTask InitializeAsync() => Container = await CreateContainerAsync();
+    public async ValueTask InitializeAsync() => Container = await CreateContainerAsync(Tag);
 
     public async ValueTask DisposeAsync()
     {
@@ -25,11 +25,19 @@ public sealed class MilvusContainerFixture : IAsyncLifetime
         }
     }
 
-    public static async Task<MilvusContainer> CreateContainerAsync()
+    public static async Task<MilvusContainer> CreateContainerAsync(string tag)
     {
-        var container = new MilvusBuilder($"{Registry}/{Image}:{Tag}")
+        var container = new MilvusBuilder($"{Registry}/{Image}:{tag}")
             .Build();
-        await container.StartAsync();
+        try
+        {
+            await container.StartAsync();
+        }
+        catch
+        {
+            await container.DisposeAsync();
+            throw;
+        }
 
         return container;
     }
