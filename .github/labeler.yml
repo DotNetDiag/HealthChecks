@@ -42,7 +42,10 @@ aws:
 
 azure:
   - changed-files:
-    - any-glob-to-any-file: [src/HealthChecks.Azure*/**/*]
+    - any-glob-to-any-file:
+      - src/HealthChecks.Azure*/**/*
+      - test/HealthChecks.Azure.KeyVault.Certificates.Tests/**/*
+      - test/HealthChecks.Azure.KeyVault.Keys.Tests/**/*
 
 clickhouse:
   - changed-files:

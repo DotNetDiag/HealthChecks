@@ -87,6 +87,9 @@ This roadmap tracks health check packages that core maintainers are actively con
 22. ✅ `HealthChecks.KurrentDB`
     - KurrentDB gRPC health checks using the official .NET client. See the package README for migration from the previous EventStore packages. [Issue #64](https://github.com/DotNetDiag/HealthChecks/issues/64)
 
+23. ✅ `HealthChecks.Azure.KeyVault.Certificates` / `HealthChecks.Azure.KeyVault.Keys`
+    - Azure SDK client registration and read-only probes for vault reachability or required resource presence.
+
 ## Priority Roadmap
 
 ## Research Backlog

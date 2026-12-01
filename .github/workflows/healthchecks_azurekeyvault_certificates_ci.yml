@@ -1,0 +1,46 @@
+name: HealthChecks Azure KeyVault Certificates CI
+
+permissions:
+  contents: read
+  packages: write
+
+
+on:
+  workflow_dispatch:
+  push:
+   branches: [ master ]
+   paths:
+     - src/HealthChecks.Azure.KeyVault.Certificates/**
+     - test/HealthChecks.Azure.KeyVault.Certificates.Tests/**
+     - test/_SHARED/**
+     - .github/workflows/healthchecks_azurekeyvault_certificates_ci.yml
+     - .github/workflows/reusable_ci_workflow.yml
+     - Directory.Build.props
+     - Directory.Build.targets
+   tags:
+     - v*
+
+  pull_request:
+    branches: [ master ]
+    paths:
+      - src/HealthChecks.Azure.KeyVault.Certificates/**
+      - test/HealthChecks.Azure.KeyVault.Certificates.Tests/**
+      - test/_SHARED/**
+      - .github/workflows/healthchecks_azurekeyvault_certificates_ci.yml
+      - .github/workflows/reusable_ci_workflow.yml
+      - Directory.Build.props
+      - Directory.Build.targets
+      - Directory.Packages.props
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/reusable_ci_workflow.yml
+    secrets: inherit
+    with:
+      PROJECT_PATH: ./src/HealthChecks.Azure.KeyVault.Certificates/HealthChecks.Azure.KeyVault.Certificates.csproj
+      TEST_PROJECT_PATH: ./test/HealthChecks.Azure.KeyVault.Certificates.Tests/HealthChecks.Azure.KeyVault.Certificates.Tests.csproj
+      CODECOV_FLAGS: AzureKeyVaultCertificates
