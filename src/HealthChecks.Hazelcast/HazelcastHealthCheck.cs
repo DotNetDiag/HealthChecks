@@ -1,4 +1,5 @@
 using Hazelcast;
+using Hazelcast.Exceptions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace HealthChecks.Hazelcast;
@@ -39,11 +40,11 @@ public sealed class HazelcastHealthCheck : IHealthCheck
 
             return HealthCheckResult.Healthy();
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (HazelcastException ex)
         {
-            throw;
+            return new HealthCheckResult(context.Registration.FailureStatus, exception: ex);
         }
-        catch (Exception ex)
+        catch (TimeoutException ex)
         {
             return new HealthCheckResult(context.Registration.FailureStatus, exception: ex);
         }

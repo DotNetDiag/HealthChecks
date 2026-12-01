@@ -1,4 +1,5 @@
 using Hazelcast;
+using Hazelcast.Exceptions;
 using Hazelcast.Models;
 using NSubstitute;
 
@@ -47,13 +48,17 @@ public sealed class HazelcastHealthCheckTests
         _ = client.DidNotReceive().DisposeAsync();
     }
 
-    [Fact]
-    public async Task ReturnsFailureStatusWhenTheMetadataRequestFails()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReturnsFailureStatusWhenTheMetadataRequestFails(bool timedOut)
     {
         var client = Substitute.For<IHazelcastClient>();
         client.IsActive.Returns(true);
         client.IsConnected.Returns(true);
-        var exception = new InvalidOperationException("Metadata is unavailable.");
+        Exception exception = timedOut
+            ? new TimeoutException("Metadata request timed out.")
+            : new HazelcastException("Metadata is unavailable.");
         client.GetDistributedObjectsAsync().Returns(Task.FromException<IReadOnlyCollection<DistributedObjectInfo>>(exception));
         var check = new HazelcastHealthCheck(client, new HazelcastHealthCheckOptions { CheckDistributedObjects = true });
 
