@@ -5,6 +5,9 @@ on:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      packages: write
     uses: ./.github/workflows/reusable_cd_preview_workflow.yml
     secrets: inherit
     with:

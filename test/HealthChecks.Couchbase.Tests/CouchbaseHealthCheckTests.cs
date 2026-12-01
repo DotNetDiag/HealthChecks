@@ -7,6 +7,27 @@ namespace HealthChecks.Couchbase.Tests;
 public class couchbase_healthcheck_should
 {
     [Fact]
+    public void reject_a_blank_bucket_name()
+    {
+        var cluster = Substitute.For<ICluster>();
+        var options = new CouchbaseHealthCheckOptions { BucketName = " " };
+
+        Should.Throw<ArgumentException>(() => new CouchbaseHealthCheck(cluster, options))
+            .ParamName.ShouldBe("options");
+    }
+
+    [Fact]
+    public void require_at_least_one_service()
+    {
+        var cluster = Substitute.For<ICluster>();
+        var options = new CouchbaseHealthCheckOptions();
+        options.ServiceTypes.Clear();
+
+        Should.Throw<ArgumentException>(() => new CouchbaseHealthCheck(cluster, options))
+            .ParamName.ShouldBe("options");
+    }
+
+    [Fact]
     public async Task be_healthy_if_each_required_service_responds()
     {
         var cluster = Substitute.For<ICluster>();
