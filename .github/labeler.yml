@@ -42,7 +42,10 @@ aws:
 
 azure:
   - changed-files:
-    - any-glob-to-any-file: [src/HealthChecks.Azure*/**/*]
+    - any-glob-to-any-file:
+      - src/HealthChecks.Azure*/**/*
+      - test/HealthChecks.Azure.KeyVault.Certificates.Tests/**/*
+      - test/HealthChecks.Azure.KeyVault.Keys.Tests/**/*
 
 clickhouse:
   - changed-files:
@@ -55,6 +58,10 @@ cockroachdb:
 consul:
   - changed-files:
     - any-glob-to-any-file: [src/HealthChecks.Consul/**/*]
+
+couchbase:
+  - changed-files:
+    - any-glob-to-any-file: [src/HealthChecks.Couchbase/**/*, test/HealthChecks.Couchbase.Tests/**/*]
 
 containerregistry:
   - changed-files:

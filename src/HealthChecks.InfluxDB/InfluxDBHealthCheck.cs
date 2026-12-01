@@ -40,12 +40,12 @@ public class InfluxDBHealthCheck : IHealthCheck, IDisposable
             }
             else
             {
-                return HealthCheckResult.Unhealthy($"Ping:{ping} Status:{ready.Status} Started:{ready.Started} Up:{ready.Up}");
+                return new HealthCheckResult(context.Registration.FailureStatus, $"Ping:{ping} Status:{ready.Status} Started:{ready.Started} Up:{ready.Up}");
             }
         }
         catch (Exception ex)
         {
-            return HealthCheckResult.Unhealthy(ex.Message, exception: ex);
+            return new HealthCheckResult(context.Registration.FailureStatus, ex.Message, exception: ex);
         }
     }
 

@@ -37,6 +37,8 @@ Use this chapter to choose the right package family first, then open the [packag
 - [Azure Data Tables]({{ '/reference/readmes/src/HealthChecks-Azure-Data-Tables/' | relative_url }})
 - [Azure IoT Hub]({{ '/reference/readmes/src/HealthChecks-Azure-IoTHub/' | relative_url }})
 - [Azure Key Vault Secrets]({{ '/reference/readmes/src/HealthChecks-Azure-KeyVault-Secrets/' | relative_url }})
+- [Azure Key Vault Certificates]({{ '/reference/readmes/src/HealthChecks-Azure-KeyVault-Certificates/' | relative_url }})
+- [Azure Key Vault Keys]({{ '/reference/readmes/src/HealthChecks-Azure-KeyVault-Keys/' | relative_url }})
 - [Azure Event Hubs]({{ '/reference/readmes/src/HealthChecks-Azure-Messaging-EventHubs/' | relative_url }})
 - [Azure Blob Storage]({{ '/reference/readmes/src/HealthChecks-Azure-Storage-Blobs/' | relative_url }})
 - [Azure File Shares]({{ '/reference/readmes/src/HealthChecks-Azure-Storage-Files-Shares/' | relative_url }})
@@ -53,6 +55,7 @@ Use this chapter to choose the right package family first, then open the [packag
 - [Artemis]({{ '/reference/readmes/src/HealthChecks-Artemis/' | relative_url }})
 - [ClickHouse]({{ '/reference/readmes/src/HealthChecks-ClickHouse/' | relative_url }})
 - [CockroachDB]({{ '/reference/readmes/src/HealthChecks-CockroachDb/' | relative_url }})
+- [Couchbase]({{ '/reference/readmes/src/HealthChecks-Couchbase/' | relative_url }})
 - [Cosmos DB]({{ '/reference/readmes/src/HealthChecks-CosmosDb/' | relative_url }})
 - `DotNetDiag.HealthChecks.Dapr`
 - [DuckDB]({{ '/reference/readmes/src/HealthChecks-DuckDb/' | relative_url }})

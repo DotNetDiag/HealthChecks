@@ -1,0 +1,21 @@
+namespace HealthChecks.Couchbase
+{
+    public sealed class CouchbaseHealthCheck : Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck
+    {
+        public CouchbaseHealthCheck(Couchbase.ICluster cluster, HealthChecks.Couchbase.CouchbaseHealthCheckOptions? options = null) { }
+        public System.Threading.Tasks.Task<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult> CheckHealthAsync(Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext context, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class CouchbaseHealthCheckOptions
+    {
+        public CouchbaseHealthCheckOptions() { }
+        public string? BucketName { get; set; }
+        public System.Collections.Generic.ICollection<Couchbase.ServiceType> ServiceTypes { get; }
+    }
+}
+namespace Microsoft.Extensions.DependencyInjection
+{
+    public static class CouchbaseHealthCheckBuilderExtensions
+    {
+        public static Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder AddCouchbase(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder builder, System.Func<System.IServiceProvider, Couchbase.ICluster>? clusterFactory = null, System.Func<System.IServiceProvider, HealthChecks.Couchbase.CouchbaseHealthCheckOptions>? optionsFactory = null, string? name = null, Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus? failureStatus = default, System.Collections.Generic.IEnumerable<string>? tags = null, System.TimeSpan? timeout = default) { }
+    }
+}

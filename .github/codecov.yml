@@ -31,6 +31,10 @@ flags:
     carryforward: true
   AzureKeyVault:
     carryforward: true
+  AzureKeyVaultCertificates:
+    carryforward: true
+  AzureKeyVaultKeys:
+    carryforward: true
   AzureSearch:
     carryforward: true
   AzureServiceBus:
@@ -42,6 +46,8 @@ flags:
   CockroachDb:
     carryforward: true
   Consul:
+    carryforward: true
+  Couchbase:
     carryforward: true
   ContainerRegistry:
     carryforward: true

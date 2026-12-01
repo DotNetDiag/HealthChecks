@@ -35,14 +35,9 @@ public static class KafkaHealthCheckBuilderExtensions
         IEnumerable<string>? tags = default,
         TimeSpan? timeout = default)
     {
-        builder.Services.AddSingleton(_ => new KafkaHealthCheck(new KafkaHealthCheckOptions { Configuration = config, Topic = topic }));
-
-        return builder.Add(new HealthCheckRegistration(
-            name ?? NAME,
-            sp => sp.GetRequiredService<KafkaHealthCheck>(),
-            failureStatus,
-            tags,
-            timeout));
+        return builder.AddKafka(
+            _ => new KafkaHealthCheckOptions { Configuration = config, Topic = topic },
+            name, failureStatus, tags, timeout);
     }
 
     /// <summary>
@@ -68,19 +63,12 @@ public static class KafkaHealthCheckBuilderExtensions
         IEnumerable<string>? tags = default,
         TimeSpan? timeout = default)
     {
-        builder.Services.AddSingleton(_ =>
+        return builder.AddKafka(_ =>
         {
             var config = new ProducerConfig();
             setup?.Invoke(config);
-            return new KafkaHealthCheck(new KafkaHealthCheckOptions { Configuration = config, Topic = topic });
-        });
-
-        return builder.Add(new HealthCheckRegistration(
-            name ?? NAME,
-            sp => sp.GetRequiredService<KafkaHealthCheck>(),
-            failureStatus,
-            tags,
-            timeout));
+            return new KafkaHealthCheckOptions { Configuration = config, Topic = topic };
+        }, name, failureStatus, tags, timeout);
     }
 
     /// <summary>
@@ -98,17 +86,45 @@ public static class KafkaHealthCheckBuilderExtensions
     /// <returns>The specified <paramref name="builder"/>.</returns>
     public static IHealthChecksBuilder AddKafka(
         this IHealthChecksBuilder builder,
-       KafkaHealthCheckOptions options,
+        KafkaHealthCheckOptions options,
         string? name = default,
         HealthStatus? failureStatus = default,
         IEnumerable<string>? tags = default,
         TimeSpan? timeout = default)
     {
-        builder.Services.AddSingleton(_ => new KafkaHealthCheck(options));
+        return builder.AddKafka(_ => options, name, failureStatus, tags, timeout);
+    }
+
+    /// <summary>
+    /// Add a health check for a Kafka cluster using options resolved from dependency injection.
+    /// </summary>
+    /// <param name="builder">The <see cref="IHealthChecksBuilder"/>.</param>
+    /// <param name="optionsFactory">A factory called once per service provider to configure this check.</param>
+    /// <param name="name">The health check name. The default is "kafka".</param>
+    /// <param name="failureStatus">The status to report when the health check fails.</param>
+    /// <param name="tags">Tags used to filter health checks.</param>
+    /// <param name="timeout">The timeout for each execution of the health check.</param>
+    /// <returns>The specified <paramref name="builder"/>.</returns>
+    public static IHealthChecksBuilder AddKafka(
+        this IHealthChecksBuilder builder,
+        Func<IServiceProvider, KafkaHealthCheckOptions> optionsFactory,
+        string? name = default,
+        HealthStatus? failureStatus = default,
+        IEnumerable<string>? tags = default,
+        TimeSpan? timeout = default)
+    {
+        Guard.ThrowIfNull(builder);
+        Guard.ThrowIfNull(optionsFactory);
+
+        var serviceKey = new object();
+        builder.Services.AddKeyedSingleton(serviceKey, (sp, _) => new KafkaHealthCheck(optionsFactory(sp)));
+
+        // Preserve direct resolution of KafkaHealthCheck for callers that already use it.
+        builder.Services.AddSingleton(sp => sp.GetRequiredKeyedService<KafkaHealthCheck>(serviceKey));
 
         return builder.Add(new HealthCheckRegistration(
             name ?? NAME,
-            sp => sp.GetRequiredService<KafkaHealthCheck>(),
+            sp => sp.GetRequiredKeyedService<KafkaHealthCheck>(serviceKey),
             failureStatus,
             tags,
             timeout));
