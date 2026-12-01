@@ -77,6 +77,8 @@ flags:
     carryforward: true
   Harbor:
     carryforward: true
+  Hazelcast:
+    carryforward: true
   IbmDb2:
     carryforward: true
   IbmMQ:

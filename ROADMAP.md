@@ -87,6 +87,9 @@ This roadmap tracks health check packages that core maintainers are actively con
 22. ✅ `HealthChecks.KurrentDB`
     - KurrentDB gRPC health checks using the official .NET client. See the package README for migration from the previous EventStore packages. [Issue #64](https://github.com/DotNetDiag/HealthChecks/issues/64)
 
+23. ✅ `HealthChecks.Hazelcast`
+    - Hazelcast connectivity and optional distributed object metadata checks using the application's existing client. [Issue #73](https://github.com/DotNetDiag/HealthChecks/issues/73)
+
 ## Priority Roadmap
 
 ## Research Backlog

@@ -1,0 +1,45 @@
+name: HealthChecks Hazelcast CI
+
+permissions:
+  contents: read
+  packages: write
+
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - src/HealthChecks.Hazelcast/**
+      - test/HealthChecks.Hazelcast.Tests/**
+      - test/_SHARED/**
+      - .github/workflows/healthchecks_hazelcast_ci.yml
+      - Directory.Build.props
+      - Directory.Build.targets
+      - Directory.Packages.props
+    tags:
+      - v*
+
+  pull_request:
+    branches: [master]
+    paths:
+      - src/HealthChecks.Hazelcast/**
+      - test/HealthChecks.Hazelcast.Tests/**
+      - test/_SHARED/**
+      - .github/workflows/healthchecks_hazelcast_ci.yml
+      - Directory.Build.props
+      - Directory.Build.targets
+      - Directory.Packages.props
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/reusable_ci_workflow.yml
+    secrets: inherit
+    with:
+      PROJECT_PATH: ./src/HealthChecks.Hazelcast/HealthChecks.Hazelcast.csproj
+      TEST_PROJECT_PATH: ./test/HealthChecks.Hazelcast.Tests/HealthChecks.Hazelcast.Tests.csproj
+      CODECOV_FLAGS: Hazelcast
