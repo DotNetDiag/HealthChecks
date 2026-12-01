@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>$(ExtendedLibraryTargetFrameworks)</TargetFrameworks>
+    <PackageTags>$(PackageTags);Azure Key Vault;Certificates</PackageTags>
+    <Description>HealthChecks.Azure.KeyVault.Certificates is the health check package for Azure Key Vault certificates</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Security.KeyVault.Certificates" />
+  </ItemGroup>
+
+</Project>
