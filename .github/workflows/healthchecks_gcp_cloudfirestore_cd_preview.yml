@@ -3,6 +3,10 @@ name: Legacy HealthChecks Gcp.CloudFirestore Preview CD
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build:
     uses: ./.github/workflows/reusable_cd_preview_workflow.yml

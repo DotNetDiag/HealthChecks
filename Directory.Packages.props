@@ -3,6 +3,8 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
     <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
+    <!-- Patched version for SDKs that already require System.Text.Json 10.x. -->
+    <SystemTextJson10Version>10.0.16</SystemTextJson10Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Apache.IoTDB.Data" Version="2.0.8" />
@@ -64,6 +66,7 @@
     <PackageVersion Include="Microsoft.Azure.DocumentDB.Core" Version="2.22.0" />
     <PackageVersion Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.*" Condition="'$(TargetFramework)' != 'net11.0'" />
     <PackageVersion Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.*" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="8.0.*" Condition="'$(TargetFramework)' != 'net10.0' And '$(TargetFramework)' != 'net11.0'" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.*" Condition="'$(TargetFramework)' == 'net10.0'" />
@@ -135,6 +138,7 @@
     <PackageVersion Include="StackExchange.Redis" Version="3.0.11" />
     <PackageVersion Include="SurrealDb.Net" Version="0.10.2" />
     <PackageVersion Include="System.Buffers" Version="4.6.1" />
+    <PackageVersion Include="System.Formats.Cbor" Version="11.0.1" />
     <PackageVersion Include="System.Net.Http.Json" Version="8.0.*" />
     <PackageVersion Include="System.ServiceProcess.ServiceController" Version="8.0.*" Condition="'$(TargetFramework)' != 'net10.0' And '$(TargetFramework)' != 'net11.0'" />
     <PackageVersion Include="System.ServiceProcess.ServiceController" Version="10.0.*" Condition="'$(TargetFramework)' == 'net10.0'" />

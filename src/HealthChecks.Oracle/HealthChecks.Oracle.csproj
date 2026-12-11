@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="Oracle.ManagedDataAccess.Core" />
+    <PackageReference Include="System.Text.Json" VersionOverride="$(SystemTextJson10Version)" Condition="'$(TargetFramework)' == 'netstandard2.1' Or '$(TargetFramework)' == 'net8.0'" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Condition="'$(TargetFramework)' == 'netstandard2.1' Or '$(TargetFramework)' == 'net8.0'" />
   </ItemGroup>
 
 </Project>

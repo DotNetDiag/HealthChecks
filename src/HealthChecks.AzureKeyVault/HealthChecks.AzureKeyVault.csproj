@@ -10,6 +10,7 @@
     <PackageReference Include="Azure.Security.KeyVault.Certificates" />
     <PackageReference Include="Azure.Security.KeyVault.Keys" />
     <PackageReference Include="Azure.Security.KeyVault.Secrets" />
+    <PackageReference Include="System.Text.Json" VersionOverride="$(SystemTextJson10Version)" Condition="'$(TargetFramework)' == 'netstandard2.0' Or '$(TargetFramework)' == 'net8.0'" />
   </ItemGroup>
 
 </Project>

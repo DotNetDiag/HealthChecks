@@ -9,6 +9,7 @@
   <ItemGroup>
     <PackageReference Include="InfluxDB.Client" />
     <Compile Include="../HealthCheckResultTask.cs" />
+    <PackageReference Include="System.Text.Json" VersionOverride="$(SystemTextJson10Version)" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
   </ItemGroup>
 
 </Project>

@@ -3,6 +3,7 @@
   <ItemGroup>
     <PackageReference Include="Azure.Identity" />
     <ProjectReference Include="..\..\src\HealthChecks.Azure.IoTHub\HealthChecks.Azure.IoTHub.csproj" />
+    <PackageReference Include="System.Text.Json" VersionOverride="$(SystemTextJson10Version)" Condition="'$(TargetFramework)' == 'net8.0'" />
   </ItemGroup>
 
 </Project>
