@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="DotPulsar" />
     <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="System.Text.Json" VersionOverride="$(SystemTextJson10Version)" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
   </ItemGroup>
 
 </Project>

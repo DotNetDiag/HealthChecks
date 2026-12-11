@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="AWSSDK.CloudWatch" />
+    <PackageReference Include="System.Formats.Cbor" />
   </ItemGroup>
 
 </Project>
