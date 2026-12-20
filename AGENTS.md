@@ -1,50 +1,47 @@
-# AI Working Rules
+# HealthChecks working rules
 
-All AI agents working in this repository must treat formatting as a blocking CI requirement.
+## Choose validation by the change
 
-## Hard Requirement
+Formatting blocks completion of every .NET change. Keep `.editorconfig`, Roslynator and `TreatWarningsAsErrors=true` in force. Resolve formatting and analyzer findings. Never relax settings or add suppressions to pass CI unless explicitly requested.
 
-- Do not consider a .NET change finished until the relevant `dotnet format --verify-no-changes --severity warn` command passes.
-- Do not leave known formatting or analyzer issues behind.
-- Do not bypass failures by weakening `.editorconfig`, changing warning settings, or adding suppressions unless the user explicitly asks for that.
+- **Package** — Get both project paths from its workflow under `.github/workflows/`. Follow [shared CI](.github/workflows/reusable_ci_workflow.yml) for the source and its paired tests, even if only one changed. From the repository root, set `$project` to each `.csproj` path in turn. Restore it before checking it.
 
-## What CI Enforces
+  ```powershell
+  dotnet restore $project
+  dotnet format --no-restore --verify-no-changes --severity warn $project
+  ```
 
-- Shared package workflows run `dotnet format --no-restore --verify-no-changes --severity warn` against the source project and its paired test project.
-- UI workflows run the same format check across the full UI project set.
-- The repository uses `.editorconfig`, Roslynator analyzers, and `TreatWarningsAsErrors=true`, so style warnings frequently become CI failures.
+- **UI** — Restore and check every project in the [UI workflow](.github/workflows/healthchecks_ui_ci.yml) with the same flags. Use its current list, including storage providers.
+- **Shared code, build or dependencies** — Include all affected consumers. Changes to `test/_SHARED/**`, `src/ApiMarker.cs`, `src/CallerArgumentExpressionAttribute.cs`, `build/docker-images/HealthChecks.UI.Image/**`, shared `Directory.Build.props`, `Directory.Build.targets` or `Directory.Packages.props` require broader validation. Use the solution-wide check for changes across the repository.
 
-## Required Validation
+  ```powershell
+  dotnet format AspNetCore.Diagnostics.HealthChecks.sln --verify-no-changes --severity warn
+  ```
 
-- If you changed one source project and one test project, run the same format commands CI uses for those projects.
-- If you changed shared files like `test/_SHARED/**`, `build/docker-images/HealthChecks.UI.Image/**`, `Directory.Build.props`, `Directory.Build.targets`, or `Directory.Packages.props`, run a broader validation such as:
+- **Public API** — For new and existing packages using the [shared approval test](test/_SHARED/ApiApprovalTests.cs), include the paired test project on `net8.0`. Other targets omit this test. Inspect the actual API diff before accepting a new `<assembly>.approved.txt` baseline. After accepting an intentional change, rerun the test. Never approve a `.received.txt` file just to make the test pass.
+- **Documentation only** — Verify the diff, links and any documented commands against their owning files. If the change also affects .NET inputs, apply the relevant gates above.
 
-```powershell
-dotnet format AspNetCore.Diagnostics.HealthChecks.sln --verify-no-changes --severity warn
-```
+After formatting passes, run representative `dotnet build` or `dotnet test` commands when practical. For C# or MSBuild edits, report the exact format, build and test commands, results and any skipped checks with reasons. A failed or unrun required check leaves the change incomplete.
 
-- When practical, also run representative `dotnet build` or `dotnet test` commands for the affected projects after formatting is clean.
+## Before changing NuGet versions
 
-## New Health Check Package Standard
-
-- Treat a new health check package as incomplete unless it includes the same supporting surface as comparable packages in this repository.
-- Use the closest existing provider family as the baseline for completeness. At minimum, check for source and test projects, solution membership, central package versions, dependency-injection registration, API approval coverage, conformance or equivalent registration tests, behavior tests, package README, root README/package catalog entries, roadmap updates, GitHub workflow coverage, Codecov flags, and labeler entries when comparable packages have them.
-- Do not ship a new health check with a thinner public API, fewer registration options, missing docs, missing CI, or weaker validation than adjacent packages unless the user explicitly accepts that scope.
-- When adding future roadmap health checks, state any intentionally omitted supporting item and why before considering the task complete.
-
-## Dependency Upgrade Rule
-
-- Before changing NuGet package versions, run the repository dependency checker:
+Run the repository checker first.
 
 ```powershell
 .\tools\Get-NuGetEraUpdates.ps1 -OnlyOutdated
 ```
 
-- Treat target frameworks separately. Packages used by `net8.0` must stay on the latest version appropriate for the .NET 8 era; packages used by `net10.0` can move to the latest compatible .NET 10-era version.
-- Do not blindly apply the NuGet-wide latest version to every target framework. This is especially important for runtime/platform packages such as `Microsoft.AspNetCore.*`, `Microsoft.Extensions.*`, `Microsoft.Data.Sqlite`, `Microsoft.EntityFrameworkCore*`, common EF Core providers, and `System.*`.
-- If the checker marks `ConditionReviewNeeded`, inspect the MSBuild condition manually before changing the version.
-- Preserve intentional compatibility ranges such as RabbitMQ v6 package ranges unless the user explicitly asks to break that compatibility boundary.
+- Check each project's actual target frameworks, [source defaults](src/Directory.Build.props), [test defaults](test/Directory.Build.props), central conditions and local `VersionOverride` entries. Investigate checker errors and inspect every applicable `ConditionReviewNeeded` condition manually before editing.
+- Keep `net8.0` on the latest appropriate .NET 8-era versions. For `net10.0` and `net11.0`, select compatible versions for each respective era. The [checker](tools/Get-NuGetEraUpdates.ps1) defaults `netstandard` to era 8. Verify actual asset support for `netstandard2.0` and `netstandard2.1`.
+- Avoid blanket upgrades, especially for ASP.NET Core, Microsoft.Extensions, Microsoft.Data.Sqlite, EF Core and its providers, and System packages. Preserve intentional ranges such as [RabbitMQ v6](src/HealthChecks.Rabbitmq.v6/HealthChecks.Rabbitmq.v6.csproj) unless the user explicitly asks to cross that boundary.
 
-## Completion Rule
+## Adding a health check
 
-Before finishing any task that edits C# or MSBuild files, report which `dotnet format`, build, or test commands were run and whether they passed.
+Match the closest provider family. Check each item before declaring the package complete.
+
+1. Include source and test projects, solution membership, central versions and dependency-injection registration with comparable public API and registration options.
+2. Cover behavior, conformance or equivalent registration tests, and API approval. Include the reviewed approval baseline in the test project.
+3. Include a package README, the [root package catalog](README.md) and [roadmap](ROADMAP.md) updates.
+4. Match comparable CI workflows, source/test paths, [Codecov flags](.github/codecov.yml) and [labeler entries](.github/labeler.yml).
+
+State every intentional omission and its reason, including for roadmap packages. Any reduction in API, registration options, documentation, CI or validation requires the user's explicit acceptance.
